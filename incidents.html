@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="titleNameDisplay">ACC Community Leaderboard</title>
+    <title>Scottish Legends -Incident Reports</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@
 
         header {
             padding-bottom: 0.5rem;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -202,26 +202,29 @@
             margin: 10px auto 0;
         }
 
-        /* Breadcrumbs */
+         /* =========================================
+           BREADCRUMBS & ACTION BUTTONS
+        ========================================= */
         .breadcrumbs {
             display: flex;
             gap: 10px;
             align-items: center;
             flex-wrap: wrap;
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
-            margin: 0 0 18px 0;
-            padding: 10px 16px;
-            background: rgba(16, 19, 28, 0.85);
+            margin: 0px 0px 20px 0px;
+            padding: 9px 16px;
+            background: var(--bg-surface);
             backdrop-filter: blur(10px);
             border: 1px solid var(--border-subtle);
-            border-radius: 10px;
+            border-left: 3px solid var(--accent-primary);
+            border-radius: 8px;
         }
 
         .breadcrumb-item {
             cursor: pointer;
             color: var(--text-light);
-            transition: color 0.2s ease;
+            transition: color 0.2s;
             font-weight: 600;
         }
 
@@ -231,12 +234,13 @@
 
         .breadcrumb-item.active {
             color: var(--accent-primary);
-            font-weight: 700;
             cursor: default;
+            font-weight: 700;
         }
 
         .breadcrumb-separator {
             color: #475569;
+            font-family: var(--font-mono);
         }
 
         /* Cascading Controls Bar */
@@ -274,9 +278,9 @@
             background: var(--bg-input);
             border: 1px solid var(--border);
             color: var(--text-main);
-            padding: 10px 12px;
+            padding: 9px 10px;
             border-radius: 8px;
-            font-size: 0.88rem;
+            font-size: 12px;
             font-family: var(--font-sans);
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
@@ -345,9 +349,9 @@
         }
 
         .pill-category {
-            border-color: rgba(239, 68, 68, 0.45);
-            background: rgba(239, 68, 68, 0.1);
-            color: #fca5a5;
+            border-color: var(--border);
+            background: #195088;
+            color: #fff;
         }
 
         /* Incidents Table */
@@ -368,12 +372,12 @@
             text-transform: uppercase;
             letter-spacing: 1.4px;
             font-weight: 800;
-            padding: 14px 16px;
+            padding: 14px 8px;
             border-bottom: 1px solid var(--border-strong);
         }
 
         td {
-            padding: 14px 16px;
+            padding: 14px 8px;
             border-bottom: 1px solid var(--border-subtle);
             font-size: 0.88rem;
             vertical-align: top;
@@ -468,30 +472,32 @@
             border-color: var(--accent-primary);
         }
 
-        .back-btn {
-            background: var(--bg-card);
+         .back-btn {
+            background: var(--bg-surface);
+            backdrop-filter: blur(10px);
             border: 1px solid var(--border-subtle);
             color: var(--text-light);
-            padding: 9px 16px;
-            border-radius: 9px;
+            padding: 10px 18px;
+            border-radius: 8px;
             cursor: pointer;
             font-family: var(--font-sans);
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 700;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.4px;
             transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            text-decoration: none;
+         
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
         }
 
-        .back-btn:hover {
-            background: var(--bg-card-hover);
+        .back-btn:hover{
+            background: var(--bg-surface-hover);
             color: #fff;
             border-color: var(--accent-primary);
             transform: translateY(-1px);
+            box-shadow: 0 6px 18px var(--accent-glow);
         }
 
         .error {
@@ -509,11 +515,18 @@
         /* Footer */
         footer {
             border-top: 1px solid var(--border-subtle);
+            max-width: 950px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
             color: var(--text-muted);
             font-size: 0.8rem;
             text-align: center;
-            margin-top: 32px;
-            padding-top: 16px;
+            padding: 20px 0 20px 0;
+            width:100%;
+            margin-top:20px;
         }
 
         .footer-content {
@@ -581,17 +594,19 @@
             <span class="breadcrumb-separator">/</span>
             <span class="breadcrumb-item active">Incident Reports</span>
         </div>
+        
+        <a href="./" class="back-btn">&#10094; &nbsp; Back</a><br><br>
 
         <!-- Cascading Category & Session Controls -->
         <div class="controls-bar">
             <div class="control-group">
-                <label>1. Select Championship / Category</label>
+                <label>1. Select Championship</label>
                 <select id="categorySelect" onchange="onCategoryChange()">
                     <option value="ALL">All Championships</option>
                 </select>
             </div>
             <div class="control-group">
-                <label>2. Select Event Session</label>
+                <label>2. Select Session</label>
                 <select id="sessionSelect" onchange="selectSession(this.value)">
                     <option value="">-- Loading sessions --</option>
                 </select>
@@ -620,8 +635,9 @@
     </footer>
 
     <script>
-        const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
+    	  const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
         const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+        
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let categories = [];
@@ -897,8 +913,7 @@
 
                 const secondary = inc.secondary_driver_name || inc.secondary_car_number
                     ? `<div style="margin-top:0px; color:var(--text-muted); font-size:0.82rem;">
-                    <span style="font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; color:#64748b; margin-right:6px;">vs</span>
-                    <br>
+                    <div style="font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; color:#64748b; margin:6px 0px 6px 0px;">vs</div>
                     <span class="car-badge">#${inc.secondary_car_number ?? '?'}</span> ${escapeHtml(inc.secondary_driver_name || 'Unknown')}</div>`
                     : '';
 
@@ -931,11 +946,11 @@
                 <table>
                     <thead>
                         <tr>
-                            <th style="width:92px;">Time</th>
-                            <th style="width:245px;">Involved Drivers</th>
-                            <th style="width:230px;">Incident / Offence</th>
+                            <th style="width:57px;">Time</th>
+                            <th style="width:256px;">Involved Drivers</th>
+                            <th style="width:166px;">Incident / Offence</th>
                             <th>Penalties / Verdict</th>
-                            <th style="width:175px;">Status</th>
+                            <th style="width:156px;">Status</th>
                         </tr>
                     </thead>
                     <tbody>${rows}</tbody>

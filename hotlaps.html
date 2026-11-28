@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title id="titleNameDisplay">ACCR-Sync - Hotlap Leaderboard</title>
+  <title>Scottish Legends - Hotlap Leaderboard</title>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,29 +81,32 @@
     }
 
     .back-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-light);
-      padding: 9px 16px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-    }
+            background: var(--bg-surface);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-light);
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+         
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
 
-    .back-btn:hover {
-      background: var(--bg-card-hover);
-      color: #fff;
-      border-color: var(--accent-primary);
-      transform: translateY(-1px);
-    }
+        .back-btn:hover{
+            background: var(--bg-surface-hover);
+            color: #fff;
+            border-color: var(--accent-primary);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px var(--accent-glow);
+        }
 
     /* =========================================
        LAYOUT & CONTAINERS
@@ -200,24 +203,31 @@
     .hidden { display: none !important; }
 
     /* Footer */
-    footer {
-      border-top: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      text-align: center;
-      margin-top: 36px;
-      padding-top: 16px;
-    }
+    /* Footer */
+        footer {
+        	max-width: 950px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            padding: 20px 0 20px 0;
+            width:100%;
+            margin-top:20px;
+            
+        }
 
-    .footer-content {
-      max-width: 950px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 0;
-    }
+        .footer-content {
+            max-width: 950px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
 
     .site-back-link {
       background: var(--bg-surface-2);
@@ -244,10 +254,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 16px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border-subtle);
-      padding-bottom: 10px;
+      margin: 0px 0px 0px 0px;
+      padding:0px 0px 0px 0px;
     }
 
     .section-title {
@@ -309,6 +317,46 @@
             transform: translateY(-1px);
             box-shadow: 0 4px 12px var(--accent-glow);
         }
+        /* =========================================
+           BREADCRUMBS & ACTION BUTTONS
+        ========================================= */
+        .breadcrumbs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin: 24px 0px 2px 0px;
+            padding: 10px 16px;
+            background: var(--bg-surface);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--accent-primary);
+            border-radius: 8px;
+        }
+
+        .breadcrumb-item {
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.2s;
+            font-weight: 600;
+        }
+
+        .breadcrumb-item:hover {
+            color: #fff;
+        }
+
+        .breadcrumb-item.active {
+            color: var(--accent-primary);
+            cursor: default;
+            font-weight: 700;
+        }
+
+        .breadcrumb-separator {
+            color: #475569;
+            font-family: var(--font-mono);
+        }
   </style>
 </head>
 <body>
@@ -357,19 +405,33 @@
           </a>
         </div>
       </header>
+      
+      <!-- Breadcrumb Navigation -->
+        <div id="breadcrumbContainer" class="breadcrumbs">
+            <span class="breadcrumb-item"><a href="./" class="breadcrumb-item" style="font-size:12px;">Home</a></span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-item active">Live Hotlap Leaderboard</span>
+        </div>
+        <br>
+        <a href="./" class="back-btn">&#10094; &nbsp; Back</a>
 
-      <div class="section-header">
-        <span class="section-title">Live Hotlap Leaderboard</span>
-      </div>
+      
+      
 
-    </div>
+
+   </div>
   </div>
 
+
+
   <div id="root"></div>
+  
+ 
 
   <script type="text/babel">
-    const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
+  	const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
     const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+    
     const { useState, useEffect } = React;
 
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -697,22 +759,15 @@
       };
 
       return (
-        <div style={{ color: '#f8fafc', fontFamily: 'var(--font-sans)' }}>
+        <div style={{ color: '#f8fafc', fontFamily: 'var(--font-sans)', marginTop: '14px' }}>
           <div style={{ maxWidth: '950px', margin: '0 auto' }}>
 
             {/* Toolbar & Filter Console */}
             <div style={{ display: 'flex', flexDirection: 'column', background: 'linear-gradient(135deg, #141824 0%, #10131c 100%)', border: '1px solid rgba(255, 255, 255, 0.08)', borderTop: '2px solid var(--accent-primary)', borderRadius: '12px', padding: '16px 20px', marginBottom: '24px', boxShadow: '0 10px 28px rgba(0, 0, 0, 0.32)', gap: '16px' }}>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', width: '100%' }}>
-                <a href="./" className="site-back-link">&#10094; &nbsp; Back To Championships</a>
-                {selectedTrack !== '' && (
-                  <button
-                    onClick={() => setSelectedTrack('')}
-                    style={{ backgroundColor: '#191e2c', color: '#e2e8f0', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', padding: '7px 14px', fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: '700', letterSpacing: '0.6px', cursor: 'pointer', transition: 'all 0.2s ease' }}
-                  >
-                    CHANGE TRACK
-                  </button>
-                )}
+                <div class='section-header'><span class='section-title'>Live Hotlap Leaderboard</span></div>
+                
               </div>
 
               {selectedTrack !== '' && (
@@ -1005,15 +1060,12 @@
 
     ReactDOM.render(<App />, document.getElementById('root'));
   </script>
-
-  <!-- Footer -->
+         <!-- Footer -->
   <footer>
-    <div class="footer-content">
-      <a href="https://www.accracehost.com/accrsync.html" target="_new" class="footerlink">Live Hotlaps - Powered By ACCR-Sync</a>
-    </div>
     <div class="footer-content">
       <a href="#pagetop" onclick="goToTop(event)" class="back-btn">&#8593; Back to Top</a>
     </div>
   </footer>
+
 </body>
 </html>
