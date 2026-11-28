@@ -545,44 +545,12 @@
         <button class="nav-btn" onclick="switchSection('section-schedule', this)">Calendars</button>
         <button class="nav-btn" onclick="switchSection('section-drivers', this)">Entry Lists</button>
         <button class="nav-btn" onclick="switchSection('section-upload', this)">Upload Race Results</button>
-        <button class="nav-btn"><a href="admin-incidents.html">Incidents</a></button>
+        <button class="nav-btn"><a href="admin-incidents.html">Incident Reports</a></button>
     </div>
     
     <!-- SECTION 0: SITE CONFIGURATION -->
     <div id="section-config" class="section-box app-section">
-        <h3>Website</h3>
-        <div class="form-group">
-            <label for="pagetitleInput">Leaderboard Page Title:</label>
-            <input type="text" id="pagetitleInput" placeholder="e.g. Your Racing Team | Leaderboard">
-        </div>
-        <div class="form-group">
-            <label for="commnameInput">Community Name:</label>
-            <input type="text" id="commnameInput" placeholder="e.g. Your Racing Team">
-        </div>
-        <div class="form-group">
-            <label for="commsubInput">Sub Title:</label>
-            <input type="text" id="commsubInput" placeholder="e.g. CHAMPIONSHIP LEADERBOARDS">
-        </div>
-        <div class="form-group">
-            <label for="commsloganInput">Community Slogan:</label>
-            <input type="text" id="commsloganInput" placeholder="e.g. COMMUNITY DRIVEN • POWERED BY PASSION">
-        </div>
-        <div class="form-group">
-            <label for="logourlInput">Alternative Logo URL: <span style="font-size:14px; color:#8E9AAE;">Default logo.png</span></label>
-            <input type="text" id="logourlInput" placeholder="https://www.website.com/image.png">
-        </div>
-        <br>
-        <div class="form-group checkbox-inline">
-		    <label for="useLogo">Use Logo Image:</label>
-		    <input type="checkbox" id="useLogo"/>
-				</div>
-				<br>
-        <div class="form-group">
-            <label for="themeColorInput">Theme Accent:</label>
-            <input type="color" id="themeColorInput">
-        </div>
-        
-        <br>
+
         <h3>Social Icon Links</h3>
         <div class="form-group">
             <label for="discordInput">Discord:</label>
@@ -601,7 +569,7 @@
             <input type="text" id="twitchInput" placeholder="Insert https://... link or Leave blank to Disable icon">
         </div>
         <br>
-        <h3>Leaderboard</h3>
+        <h3>Calendars</h3>
         <div class="form-group checkbox-inline">
 		    <label for="useCalendar">Display Calendars:</label>
 		    <input type="checkbox" id="useCalendar"/>
@@ -612,13 +580,13 @@
             <input type="text" id="localtzInput" placeholder="e.g. GMT, UTC+1 etc..">
         </div>
         <br>
-      <h3>ACCR-Sync Hotlap Leaderboard</h3><span style="font-size:14px;">Also stores hotlaps from uploaded championship results.</span><br><br>
+      <h3>Hotlap Leaderboard</h3><label style="font-size:12px;">Powered by ACCR-Sync, Also stores hotlaps from uploaded championship results.</label><br>
         <div class="form-group checkbox-inline">
 		    <label for="useAccr">Display Hotlap Leaderboard:</label>
 		    <input type="checkbox" id="useAccr"/>
 				</div>
         <br>
-        <h3>Admin</h3>
+        <h3>Admin Password</h3>
         <div class="form-group">
             <label for="newAdminPasswordInput">New Admin Password (Leave blank to keep current):</label>
             <input type="password" id="newAdminPasswordInput" placeholder="Enter new password" autocomplete="new-password">
@@ -1103,7 +1071,8 @@
     <script>
     	
         const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
-    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+        const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+        
         
 				const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
@@ -1329,17 +1298,10 @@
                 }
 
                 if (data) {
-                    //document.getElementById('commnameDisplay').innerHTML = data.commname || '';
-                    //document.getElementById('commSloganDisplay').innerHTML = data.commslogan || '';
-                    //document.getElementById('commsubDisplay').innerHTML = data.commsubtitle || '';
                     
-                    document.getElementById('pagetitleInput').value = data.pagetitle || '';
-                    document.getElementById('commnameInput').value = data.commname || '';
-                    document.getElementById('commsloganInput').value = data.commslogan || '';
                     document.getElementById('localtzInput').value = data.local_tz || '';
-                    document.getElementById('useLogo').checked = Boolean(data.uselogo);
-                    document.getElementById('themeColorInput').value = data.usercolor || '';
-                    document.getElementById('commsubInput').value = data.commsubtitle || '';
+                   
+                    
                     
                     document.getElementById('discordInput').value = data.discord || '';
                     document.getElementById('youtubeInput').value = data.youtube || '';
@@ -1348,8 +1310,6 @@
                     
                     document.getElementById('useAccr').checked = Boolean(data.accrsync);
                     document.getElementById('useCalendar').checked = Boolean(data.showcalendar);
-                    
-                    document.getElementById('logourlInput').value = data.logourl || 'logo.png';
                 }
             } catch (err) {
                 console.error('Error loading site configuration:', err);
@@ -1357,16 +1317,12 @@
         }
 
         document.getElementById('saveConfigBtn').addEventListener('click', async () => {
-            const pageTitle = document.getElementById('pagetitleInput').value.trim();
-            const commName = document.getElementById('commnameInput').value.trim();
-            const commSlogan = document.getElementById('commsloganInput').value.trim();
+            
             const tzlocal = document.getElementById('localtzInput').value.trim();
+            
             const newAdminPassword = document.getElementById('newAdminPasswordInput').value.trim();
             const confirmnewAdminPassword = document.getElementById('confirmnewAdminPasswordInput').value.trim();
             const statusDiv = document.getElementById('configStatus');
-            const uselogocheck = document.getElementById('useLogo').checked;
-            const themeColor = document.getElementById('themeColorInput').value.trim();
-            const commSubT = document.getElementById('commsubInput').value.trim();
             
             const discordLink = document.getElementById('discordInput').value.trim();
             const youtubeLink = document.getElementById('youtubeInput').value.trim();
@@ -1376,7 +1332,7 @@
             const useAccrcheck = document.getElementById('useAccr').checked;
             const useCalendarcheck = document.getElementById('useCalendar').checked;
             
-            const logoUrl = document.getElementById('logourlInput').value.trim();
+         
 
             statusDiv.style.color = '#e2e8f0';
             statusDiv.innerText = 'Saving configuration...';
@@ -1391,19 +1347,12 @@
 
                 let error;
                 const payload = {
-                    pagetitle: pageTitle,
-                    commname: commName,
-                    commslogan: commSlogan,
                     local_tz: tzlocal,
-                    uselogo: uselogocheck,
-                    usercolor: themeColor,
-                    commsubtitle: commSubT,
                     discord: discordLink,
                     youtube: youtubeLink,
                     instagram: instagramLink,
                     twitch: twitchLink,
                     accrsync: useAccrcheck,
-                    logourl: logoUrl,
                     showcalendar: useCalendarcheck
                 };
 
