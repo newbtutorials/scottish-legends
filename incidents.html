@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="titleNameDisplay">ACC Community Leaderboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-dark: #090a0f;
+            --bg-elevated: #10131c;
+            --bg-panel: #141824;
+            --bg-row: #1a2030;
+            --bg-input: #0b0d14;
+            --border: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+            --accent-green: #22c55e;
+            --accent-blue: #3b82f6;
+            --accent-yellow: #facc15;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --bg-body: #090a0f;
+            --bg-card: #141824;
+            --bg-card-hover: #1b2030;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.24);
+            --accent-primary: #3182ce;
+            --accent-glow: rgba(49, 130, 206, 0.2);
+            --accent-gold: #f59e0b;
+            --text-light: #cbd5e1;
+            --font-display: 'Teko', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --bg-surface: rgba(17, 21, 30, 0.82);
+		  --bg-surface-solid: #11151e;
+		  --bg-surface-hover: rgba(26, 32, 46, 0.95);
+		  --accent-glow: rgba(49, 130, 206, 0.25);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(ellipse 80% 45% at 50% -10%, var(--accent-glow), transparent 70%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
+            background-attachment: fixed;
+        }
+
+        ::-webkit-scrollbar { width: 14px; height: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); }
+        ::-webkit-scrollbar-thumb { background: #1e2536; border-radius: 5px; border: 2px solid var(--bg-body); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+
+        .container { max-width: 950px; margin: 0 auto; padding-top:16px;}
+
+        header {
+            padding-bottom: 0.5rem;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        a {
+            font-size: 13px;
+            color: var(--accent-yellow);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        a:hover {
+            color: var(--accent-blue);
+        }
+
+        h1 { font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; }
+        h1 span { color: var(--accent-blue); }
+
+        .subtitle {
+            margin-top: 8px;
+            margin-bottom: 0;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Social Links Bar */
+        .social-links {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .social-links svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .social-links a:hover {
+            color: #fff;
+            border-color: var(--accent-primary);
+            background: var(--bg-surface-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        /* Header Masthead */
+        .logo-link {
+            display: block;
+            width: 100%;
+            max-width: 950px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .logo-text {
+            font-family: var(--font-sans);
+            border: 1px solid var(--border-subtle);
+            border-top: 3px solid var(--accent-primary);
+            background: linear-gradient(180deg, rgba(22, 27, 40, 0.96) 0%, rgba(13, 16, 25, 0.98) 100%);
+            border-radius: 14px;
+            padding: 22px 18px 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .logo-title {
+            font-family: var(--font-display);
+            font-size: 46px;
+            font-weight: 700;
+            line-height: 0.98;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            padding: 0;
+            margin: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent-primary);
+        }
+
+        .racing-logo {
+            width: 100%;
+            max-width: 950px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        hr.rgbhr {
+            width: 240px;
+            height: 2px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent 0%, var(--accent-primary) 50%, transparent 100%);
+            margin: 10px auto 0;
+        }
+
+        /* Breadcrumbs */
+        .breadcrumbs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin: 0 0 18px 0;
+            padding: 10px 16px;
+            background: rgba(16, 19, 28, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+        }
+
+        .breadcrumb-item {
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.2s ease;
+            font-weight: 600;
+        }
+
+        .breadcrumb-item:hover {
+            color: #fff;
+        }
+
+        .breadcrumb-item.active {
+            color: var(--accent-primary);
+            font-weight: 700;
+            cursor: default;
+        }
+
+        .breadcrumb-separator {
+            color: #475569;
+        }
+
+        /* Cascading Controls Bar */
+        .controls-bar {
+            background: linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-elevated) 100%);
+            border: 1px solid var(--border);
+            border-top: 2px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            display: grid;
+            grid-template-columns: 1fr 1.6fr 1fr;
+            gap: 16px;
+            align-items: center;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+        }
+
+        @media (max-width: 900px) {
+            .controls-bar { grid-template-columns: 1fr; }
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 800;
+        }
+
+        select,
+        input[type="text"] {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-family: var(--font-sans);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        select:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        /* Session Header Card */
+        .session-header {
+            background: linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-elevated) 100%);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        .session-header h2 {
+            font-family: var(--font-display);
+            font-size: 1.55rem;
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .meta-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .pill {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        a.pill {
+            color: var(--accent-yellow);
+            border-color: rgba(250, 204, 21, 0.35);
+        }
+
+        a.pill:hover {
+            background: rgba(250, 204, 21, 0.1);
+            color: #fef08a;
+        }
+
+        .pill-category {
+            border-color: rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+        }
+
+        /* Incidents Table */
+        .table-wrap {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+
+        th {
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            font-weight: 800;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-strong);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.88rem;
+            vertical-align: top;
+        }
+
+        td:first-child {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: var(--accent-gold);
+            white-space: nowrap;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: var(--bg-row); }
+
+        .car-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-strong);
+            color: #fff;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            margin-right: 6px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .status-Penalty {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .status-Pending {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .status-NFA,
+        .status-Cleared {
+            background: rgba(34, 197, 94, 0.16);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+
+        .notes-text {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3.2rem 1.5rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .disputeBtn {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-light);
+            border: 1px solid var(--border-strong);
+            padding: 5px 9px;
+            margin: 8px 0 0 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .disputeBtn:hover {
+            color: #fff;
+            background: var(--bg-card-hover);
+            border-color: var(--accent-primary);
+        }
+
+        .back-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-light);
+            padding: 9px 16px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .back-btn:hover {
+            background: var(--bg-card-hover);
+            color: #fff;
+            border-color: var(--accent-primary);
+            transform: translateY(-1px);
+        }
+
+        .error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 16px;
+        }
+
+        .footer-content {
+            max-width: 950px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-copy { color: var(--text-muted); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container" id="pagetop">
+
+        <div class="social-links hidden" id="soc-links">
+        <a href="https://discord.gg" target="_blank" aria-label="Discord" id="discordLink" class="hidden">
+            <span>DISCORD</span>
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <title>Discord</title>
+                <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+        </a>
+
+        <a href="https://youtube.com" target="_blank" aria-label="YouTube" id="youtubeLink" class="hidden">
+            <span>YOUTUBE</span>
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>YouTube</title><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+
+        <a href="https://instagram.com" target="_blank" aria-label="Instagram" id="instagramLink" class="hidden">
+            <span>INSTAGRAM</span>
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Instagram</title><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+        </a>
+
+        <a href="https://twitch.tv" target="_blank" aria-label="Twitch" id="twitchLink" class="hidden">
+            <span>TWITCH</span>
+            <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Twitch</title><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+        </a>
+    </div>
+
+        <!-- Header -->
+        <header>
+            <div id="imageLogoContainer" class="hidden" style="width: 100%; max-width: 950px; margin: 0 auto;">
+                <a href="./"><img id="logourlink" width="100%" src="logo.png" alt="Community Logo" class="racing-logo" /></a>
+            </div>
+
+            <div id="textLogoContainer" class="hidden" style="width: 100%;">
+                <a href="./" class="logo-link">
+                    <div class="logo-text">
+                        <div id="logoNameDisplay" class="logo-title"></div>
+                        <div id="subtitleDisplay" class="logo-subtitle">CHAMPIONSHIP LEADERBOARDS</div>
+                        <hr class="rgbhr">
+                        <p id="commSloganDisplay" class="subtitle"></p>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <div id="errorMsg" class="error hidden"></div>
+
+        <!-- Breadcrumb Navigation -->
+        <div id="breadcrumbContainer" class="breadcrumbs">
+            <span class="breadcrumb-item"><a href="./" class="breadcrumb-item" style="font-size:12px;">Home</a></span>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-item active">Incident Reports</span>
+        </div>
+
+        <!-- Cascading Category & Session Controls -->
+        <div class="controls-bar">
+            <div class="control-group">
+                <label>1. Select Championship / Category</label>
+                <select id="categorySelect" onchange="onCategoryChange()">
+                    <option value="ALL">All Championships</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>2. Select Event Session</label>
+                <select id="sessionSelect" onchange="selectSession(this.value)">
+                    <option value="">-- Loading sessions --</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>3. Filter by Driver / Car #</label>
+                <input type="text" id="searchInput" placeholder="Type driver name or car #..." oninput="filterIncidents()">
+            </div>
+        </div>
+
+        <div id="sessionDetails"></div>
+
+        <div id="incidentsContainer" class="table-wrap">
+            <div class="empty-state">Loading stewarding reports...</div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-copy">
+                <a href="#pagetop" onclick="goToTop(event)" class="back-btn">&#8593; Back to Top</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
+        const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let categories = [];
+        let allSessions = [];
+        let currentIncidents = [];
+        let currentSessionObj = null;
+        let appealLink = 'https://www.appeal.com';
+
+        async function init() {
+            const [catRes, sessRes] = await Promise.all([
+                supabaseClient.from('stewarding_categories').select('*').order('name', { ascending: true }),
+                supabaseClient.from('stewarding_sessions').select('*').order('category_id', { ascending: true }).order('session_type', { ascending: true })
+            ]);
+
+            if (sessRes.error) {
+                document.getElementById('incidentsContainer').innerHTML = `<div class="empty-state">Error loading sessions: ${sessRes.error.message}</div>`;
+                return;
+            }
+
+            categories = catRes.data || [];
+            allSessions = sessRes.data || [];
+
+            populateCategoryDropdown();
+            onCategoryChange();
+        }
+
+        async function loadConfig() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('stewarding_config')
+                    .select('*')
+                    .limit(1)
+                    .single();
+
+                if (error) {
+                    console.warn('No configuration found in config table:', error.message);
+                    return;
+                }
+
+                if (data) {
+                    appealLink = data.appeal_link || 'https://www.appeal.com';
+                }
+            } catch (err) {
+                console.error('Error loading site configuration:', err);
+            }
+        }
+
+        let localTimezone = '';
+        async function loadLBConfig() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('clmconfig')
+                    .select('*')
+                    .limit(1)
+                    .single();
+
+                if (error) {
+                    console.warn('No configuration found in clmconfig table:', error.message);
+                    return;
+                }
+
+                if (data) {
+                    localTimezone = data.local_tz || '';
+
+                    if (data.usercolor) {
+                        const userColor = data.usercolor;
+                        document.documentElement.style.setProperty('--accent-primary', userColor);
+                        document.documentElement.style.setProperty('--accent-glow', hexToRgba(userColor, 0.22));
+                    }
+
+                    const nameEl = document.getElementById('commNameDisplay');
+                    const sloganEl = document.getElementById('commSloganDisplay');
+                    const stitleEl = document.getElementById('titleNameDisplay');
+                    const ltitleEl = document.getElementById('logoNameDisplay');
+                    const sbtitleEl = document.getElementById('subtitleDisplay');
+                    const altlogoUrl = document.getElementById('logourlink');
+
+                    if (nameEl) nameEl.textContent = data.commname || 'Community Leaderboard';
+                    if (sloganEl) sloganEl.textContent = data.commslogan || 'Assetto Corsa Competizione - Community Leaderboard';
+                    if (stitleEl) stitleEl.textContent = data.pagetitle || 'Community Leaderboard';
+                    if (ltitleEl) ltitleEl.textContent = data.commname || 'Community Name';
+                    if (sbtitleEl) sbtitleEl.textContent = data.commsubtitle || 'Championship Leaderboards';
+                    if (altlogoUrl) altlogoUrl.src = data.logourl || 'logo.png';
+
+                    const imageLogoContainer = document.getElementById('imageLogoContainer');
+                    const textLogoContainer = document.getElementById('textLogoContainer');
+
+                    if (data.uselogo === true) {
+                        if (imageLogoContainer) imageLogoContainer.classList.remove('hidden');
+                        if (textLogoContainer) textLogoContainer.classList.add('hidden');
+                    } else {
+                        if (imageLogoContainer) imageLogoContainer.classList.add('hidden');
+                        if (textLogoContainer) textLogoContainer.classList.remove('hidden');
+                    }
+
+                    const discordLink = document.getElementById('discordLink');
+                    const youtubeLink = document.getElementById('youtubeLink');
+                    const instagramLink = document.getElementById('instagramLink');
+                    const twitchLink = document.getElementById('twitchLink');
+
+                    if (discordLink) discordLink.href = data.discord || 'https://discord.gg';
+                    if (youtubeLink) youtubeLink.href = data.youtube || 'https://youtube.com';
+                    if (instagramLink) instagramLink.href = data.instagram || 'https://instagram.com';
+                    if (twitchLink) twitchLink.href = data.twitch || 'https://twitch.tv';
+
+                    if (data.discord != '') { if (discordLink) discordLink.classList.remove('hidden'); document.getElementById('soc-links').classList.remove('hidden'); }
+                    if (data.youtube != '') { if (youtubeLink) youtubeLink.classList.remove('hidden'); document.getElementById('soc-links').classList.remove('hidden'); }
+                    if (data.instagram != '') { if (instagramLink) instagramLink.classList.remove('hidden'); document.getElementById('soc-links').classList.remove('hidden'); }
+                    if (data.twitch != '') { if (twitchLink) twitchLink.classList.remove('hidden'); document.getElementById('soc-links').classList.remove('hidden'); }
+                }
+            } catch (err) {
+                console.error('Error loading site configuration:', err);
+            }
+        }
+
+        function hexToRgba(hex, alpha) {
+            let cleanHex = hex.replace('#', '');
+            if (cleanHex.length === 3) {
+                cleanHex = cleanHex.split('').map(c => c + c).join('');
+            }
+            const num = parseInt(cleanHex, 16);
+            const r = (num >> 16) & 255;
+            const g = (num >> 8) & 255;
+            const b = num & 255;
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function populateCategoryDropdown() {
+            const catSelect = document.getElementById('categorySelect');
+            let optionsHtml = '<option value="ALL">All Championships</option>';
+
+            categories.forEach(c => {
+                optionsHtml += `<option value="${c.id}">${escapeHtml(c.name)}</option>`;
+            });
+
+            const hasUncategorized = allSessions.some(s => !s.category_id);
+            if (hasUncategorized && categories.length > 0) {
+                optionsHtml += '<option value="UNCATEGORIZED">Other / Uncategorized</option>';
+            }
+
+            catSelect.innerHTML = optionsHtml;
+        }
+
+        function formatDateForDisplay(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        function onCategoryChange() {
+            const selectedCatId = document.getElementById('categorySelect').value;
+            const sessionSelect = document.getElementById('sessionSelect');
+
+            let filteredSessions = allSessions;
+            if (selectedCatId === 'UNCATEGORIZED') {
+                filteredSessions = allSessions.filter(s => !s.category_id);
+            } else if (selectedCatId !== 'ALL') {
+                filteredSessions = allSessions.filter(s => s.category_id === selectedCatId);
+            }
+
+            if (filteredSessions.length === 0) {
+                sessionSelect.innerHTML = '<option value="">No sessions in this championship</option>';
+                document.getElementById('sessionDetails').innerHTML = '';
+                document.getElementById('incidentsContainer').innerHTML = `<div class="empty-state">No stewarding reports found for this category.</div>`;
+                currentIncidents = [];
+                return;
+            }
+
+            const catMap = {};
+            categories.forEach(c => {
+                catMap[c.id] = c.name;
+            });
+
+            sessionSelect.innerHTML = filteredSessions.map(s => {
+                const categoryName = (s.category_id && catMap[s.category_id]) ? catMap[s.category_id] : 'Uncategorized';
+                const displayDate = formatDateForDisplay(s.session_date);
+                return `<option value="${s.id}">${escapeHtml(categoryName)} - Round ${escapeHtml(s.session_type)} - ${escapeHtml(s.track_name)} - ${displayDate}</option>`;
+            }).join('');
+
+            selectSession(filteredSessions[0].id);
+        }
+
+        async function selectSession(sessionId) {
+            currentSessionObj = allSessions.find(s => s.id === sessionId);
+            if (!currentSessionObj) return;
+
+            const catObj = categories.find(c => c.id === currentSessionObj.category_id);
+            const categoryPill = catObj
+                ? `<span class="pill pill-category">${escapeHtml(catObj.name)}</span>`
+                : '';
+
+            const displayDate = formatDateForDisplay(currentSessionObj.session_date);
+            const replaylink = currentSessionObj.replay_link || '';
+
+            document.getElementById('sessionDetails').innerHTML = `
+                <div class="session-header">
+                    <div>
+                        <h2>INCIDENT REPORT</h2>
+                    </div>
+                    <div class="meta-pills">
+                        ${categoryPill}
+                        <span class="pill">${escapeHtml(currentSessionObj.track_name)}</span>
+                        <span class="pill">Round ${escapeHtml(currentSessionObj.session_type)}</span>
+                        <span class="pill">${displayDate}</span>
+                        ${replaylink ? `<span><a href="${escapeHtml(replaylink)}" target="_blank" class="pill">Download Replay</a></span>` : ''}
+                    </div>
+                </div>
+            `;
+
+            const { data: incidents, error } = await supabaseClient
+                .from('stewarding_incidents')
+                .select('*')
+                .eq('session_id', sessionId);
+
+            if (error) {
+                document.getElementById('incidentsContainer').innerHTML = `<div class="empty-state">Error loading incidents.</div>`;
+                return;
+            }
+
+            currentIncidents = incidents || [];
+            currentIncidents.sort((a, b) => {
+                const parseSecs = (tStr) => {
+                    if (!tStr) return 0;
+                    const parts = tStr.split(':');
+                    if (parts.length !== 2) return 0;
+                    return (parseInt(parts[0]) || 0) * 60 + (parseFloat(parts[1]) || 0);
+                };
+                return parseSecs(a.session_time) - parseSecs(b.session_time);
+            });
+
+            filterIncidents();
+        }
+
+        function filterIncidents() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!query) {
+                renderIncidents(currentIncidents);
+                return;
+            }
+
+            const filtered = currentIncidents.filter(inc => {
+                const driver1 = (inc.driver_name || '').toLowerCase();
+                const driver2 = (inc.secondary_driver_name || '').toLowerCase();
+                const car1 = String(inc.car_number || '');
+                const car2 = String(inc.secondary_car_number || '');
+                const offence = (inc.reason || '').toLowerCase();
+
+                return driver1.includes(query) || driver2.includes(query) ||
+                       car1.includes(query) || car2.includes(query) ||
+                       offence.includes(query);
+            });
+
+            renderIncidents(filtered);
+        }
+
+        function renderIncidents(incidents) {
+            const container = document.getElementById('incidentsContainer');
+            const showappealLink = appealLink;
+
+            if (!incidents || incidents.length === 0) {
+                container.innerHTML = `<div class="empty-state">No matching incidents found.</div>`;
+                return;
+            }
+
+            const appealsEnabled = currentSessionObj?.enable_appeal !== false;
+
+            const rows = incidents.map(inc => {
+                const statusClass = inc.status.includes('Penalty') ? 'status-Penalty' :
+                                    inc.status.includes('Pending') ? 'status-Pending' : 'status-NFA';
+
+                const secondary = inc.secondary_driver_name || inc.secondary_car_number
+                    ? `<div style="margin-top:0px; color:var(--text-muted); font-size:0.82rem;">
+                    <span style="font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase; color:#64748b; margin-right:6px;">vs</span>
+                    <br>
+                    <span class="car-badge">#${inc.secondary_car_number ?? '?'}</span> ${escapeHtml(inc.secondary_driver_name || 'Unknown')}</div>`
+                    : '';
+
+                const sessionTimeDisplay = (inc.session_time && String(inc.session_time).trim())
+                    ? String(inc.session_time).trim()
+                    : 'Fixed Penalty';
+
+                const appealLinkHtml = appealsEnabled
+                    ? `<br><a href="${showappealLink}" target="_blank" class="disputeBtn">Appeal This Verdict</a>`
+                    : '<span style="display:inline-block; margin-top:6px; font-size:11px; color:var(--text-muted);">Appeal Period Expired</span>';
+
+                return `
+                    <tr>
+                        <td>${escapeHtml(sessionTimeDisplay)}</td>
+                        <td>
+                            <div><span class="car-badge">#${inc.car_number ?? '?'}</span> <strong style="color:#fff;">${escapeHtml(inc.driver_name || 'Unknown')}</strong></div>
+                            ${secondary}
+                        </td>
+                        <td style="color:var(--text-light);">${escapeHtml(inc.reason || '-')}</td>
+                        <td>
+                            <strong style="color:#fff;">${escapeHtml(inc.penalty || 'No Further Action')}</strong>
+                            ${inc.steward_notes ? `<div class="notes-text">${escapeHtml(inc.steward_notes)}</div>` : ''}
+                        </td>
+                        <td><span class="status-badge ${statusClass}">${escapeHtml(inc.status)}</span>${appealLinkHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:92px;">Time</th>
+                            <th style="width:245px;">Involved Drivers</th>
+                            <th style="width:230px;">Incident / Offence</th>
+                            <th>Penalties / Verdict</th>
+                            <th style="width:175px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function goToTop(event) {
+            event.preventDefault();
+            document.getElementById('pagetop').scrollIntoView({ behavior: 'smooth' });
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+
+        init();
+        loadConfig();
+        loadLBConfig();
+    </script>
+</body>
+</html>

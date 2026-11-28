@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steward Incident Manager - Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-dark: #12161f;
+            --bg-body: #05070b;
+            --bg-panel: #1a202c;
+            --bg-input: #2d3748;
+            --border: #2a3241;
+            --border-input: #3d3d3d;
+            --accent-red: #a83232;
+            --accent-green: #25BA61;
+            --accent-blue: #3b82f6;
+            --accent-yellow: #ECE706;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-primary: #1d74c8; /* Electric Cyan */
+            --border-subtle: rgba(56, 189, 248, 0.12);
+            --accent-glow: rgba(56, 189, 248, 0.25);
+            --text-light: #cbd5e1;
+            --font-display: 'Chakra Petch', sans-serif;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+        	font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0 auto;
+            padding: 10px 10px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(ellipse 80% 45% at 50% -10%, var(--accent-glow), transparent 70%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
+            background-attachment: fixed;
+    }
+        .hidden { display: none !important; }
+        ::-webkit-scrollbar { width: 14px; height: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); }
+        ::-webkit-scrollbar-thumb { background: #1e2536; border-radius: 5px; border: 2px solid var(--bg-body); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+        .container { max-width: 1050px; margin: 0 auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            margin-bottom: 0px;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        h1 { font-size: 1.5rem; text-transform: uppercase; letter-spacing: 1px; }
+        .header-actions { display: flex; gap: 0.75rem; }
+        h1 span { color: var(--accent-blue); }
+        .subtitle { color: var(--accent-yellow); font-size: 0.85rem; }
+        
+        .btn {
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 0.55rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn:hover { border-color: var(--text-muted); }
+        .btn-primary { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+        .btn-primary:hover { background: #c20500; }
+        .btn-success { background: var(--accent-green); border-color: var(--accent-green); color: #052e16; }
+        .btn-danger { background: rgba(225, 6, 0, 0.15); border-color: var(--accent-red); color: #ff8080; }
+				
+				.btn-small {
+            border: 1px solid var(--border);
+            padding: 5px 6px 4px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-small-red { background: var(--accent-red); color: var(--text-main); }
+        .btn-small-red:hover { background: var(--accent-red); border-color: var(--text-main);}
+        
+        .btn-small-green { background: var(--accent-green); color: var(--text-main); }
+        .btn-small-green:hover { background: var(--accent-green); border-color: var(--text-main);}
+        
+        .btn-small-blue { background: var(--accent-blue); color: var(--text-main); }
+        .btn-small-blue:hover { background: var(--accent-blue); border-color: var(--text-main);}
+        
+        .btn-small-yellow { background: var(--accent-yellow); color: var(--text-main); }
+        .btn-small-yellow:hover { background: var(--accent-yellow); border-color: var(--text-main);}
+        
+        .btn-save {
+            background: var(--accent-green);
+            color: var(--text-main);
+            border: 1px solid var(--accent-green);
+            padding: 4px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-save:hover { 
+          border: 1px solid var(--text-main);
+        }
+        .btn-delete {
+            background: var(--accent-red);
+            color: var(--text-main);
+            border: 1px solid var(--accent-red);
+            padding: 4px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-delete:hover { 
+          border: 1px solid var(--text-main);
+        }
+        
+        
+				
+        .swap-btn {
+            background: var(--bg-input);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            padding: 0.2rem 0.45rem;
+            line-height: 1.2;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            transition: color 0.15s, border-color 0.15s, background 0.15s;
+        }
+        .swap-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent-blue);
+            background: #181e27;
+        }
+        .swap-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding:0px 0px 0px 0px;
+            margin: 18px 0px 0px 0px;
+        }
+
+        .grid-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        @media (max-width: 900px) { .grid-top { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin:10px 0px 0px 0px;
+        }
+        .card h2 { 
+        	font-size: 1.1rem; 
+        	margin-bottom: 1rem; 
+        	text-transform: uppercase; 
+        	color: var(--text-muted);
+        	border-bottom: 1px solid var(--border);
+        	}
+        	
+        	.category-bar h2 { 
+        	font-size: 1.1rem; 
+        	margin-bottom: 1rem; 
+        	text-transform: uppercase; 
+        	color: var(--text-muted);
+        	border-bottom: 1px solid var(--border);
+        	}
+        	
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0px; }
+        .form-group { margin-top: 8px; margin-bottom: 8px; }
+        label { display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.4rem 0.5rem;
+            box-sizing: border-box;
+            border: 1px solid #4a5568;
+            border-radius: 4px;
+            background-color: #2d3748;
+            color: #fff;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-blue); }
+
+        .checkbox-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top:10px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            height: 16px;
+            accent-color: var(--accent-blue);
+            cursor: pointer;
+            margin: 0;
+        }
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .category-bar {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .category-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .cat-pill {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            padding: 0.3rem 0.65rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .cat-pill button {
+            background: none;
+            border: none;
+            color: #ff8080;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            line-height: 1;
+        }
+
+        .table-wrap {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th {
+            background: #171c26;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+        td { padding: 8px 2px 4px 2px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        td input, td select, td textarea { padding: 0.4rem 0.5rem; font-size: 0.75rem; }
+
+        tr.row-edited td {
+            background-color: #141c31;
+            transition: background-color 0.15s ease;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--accent-green);
+            color: #052e16;
+            font-weight: 700;
+            padding: 0.85rem 1.25rem;
+            border-radius: 6px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            display: none;
+            z-index: 999;
+        }
+        .back-btn {
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 2px 5px 3px 5px;
+            margin: 6px 0px 0px 0px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .back-btn:hover { border-color: var(--text-muted); }
+        
+        .header-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow-x: auto;
+            padding:7px 12px 10px 12px;
+            margin:0px 0px 0px 0px;
+        }
+        .status-msg {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        /* Navigation Header Styles */
+        .nav-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            background: #1a202c;
+            padding: 15px 0px 15px 0px;
+            border: 1px solid #2d3748;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        .nav-btn {
+            background-color: #2d3748;
+            color: #cbd5e0;
+            border: 1px solid #4a5568;
+            padding: 8px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover {
+            background-color: #4a5568;
+            color: #fff;
+        }
+        .nav-btn.active {
+            background-color: #3182ce;
+            color: white;
+            border-color: #3182ce;
+        }
+        .nav-btn2 {
+            background-color: #2d3748;
+            color: #cbd5e0;
+            border: 1px solid #4a5568;
+            padding: 4px 7px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 10px;
+            transition: all 0.2s;
+        }
+        
+        .nav-btn-manual {
+            background-color: #2d3748;
+            color: #cbd5e0;
+            border: 1px solid #4a5568;
+            padding: 4px 7px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 10px;
+            transition: all 0.2s;
+        }
+        .nav-btn-manual:hover {
+            background-color: #4a5568;
+            color: #fff;
+        }
+        .nav-btn-manual.active {
+            background-color: #3182ce;
+            color: white;
+            border-color: #3182ce;
+        }
+        a {
+        	text-decoration:none;
+        	color: var(--text-main);
+        }
+        /* FOOTER */
+        footer {
+        	width:100%;  
+            margin-top: 10px;
+            padding-bottom: 11px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-align:center;
+        }
+        .footer-content {
+        	border-top: 1px solid var(--border-subtle);
+            max-width: 1050px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+        }
+        .footer-copy {
+            color: #475569;
+            margin-top:8px;
+        }
+        .logo-link {
+            
+            margin:0px 0px 0px 0px;
+            padding:0px 0px 0px 0px;
+            text-decoration: none;
+		}
+		.logo-container {
+		   	 width: 100%;
+		    	height: auto;
+					}
+
+					.logo-container svg {
+					    display: block;
+					    width: 100%;
+					    height: auto;
+					}
+					a {
+        	text-decoration:none;
+        	color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="pagetop">
+    	
+					    	 <div>
+						    <div style="display:inline-block; text-align:left; margin-bottom:14px; width:33%;">
+						    &nbsp; <a style="text-decoration:none;" href="manual.html" target="_blank" class="nav-btn-manual">Admin Guide</a>
+						    </div>
+						    
+						    <div style="display:inline-block; text-align:center; margin-bottom:14px; width:33%;">
+						    <span style="font-size:12px;">Welcome </span>
+						    <span id="prousername" style="font-size:12px; color: var(--accent-primary);"></span>
+						    </div>
+						    
+						    <div style="display:inline-block; text-align:right; margin-bottom:14px; width:33%;">
+						    <button onclick="logout()" class="nav-btn2">Logout</button> &nbsp;
+						    </div>
+					    </div>
+
+
+					    <div class="header logo-container" style="text-align:center;">
+					        <a href="./" target="_blank" class="logo-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 200" width="100%" height="100%">
+  <defs>
+
+    <clipPath id="bounds2">
+      <rect width="950" height="200" rx="14" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#bounds2)">
+    
+   
+
+    
+    <rect x="48" y="24" width="854" height="1" fill="#1e293b" />
+    <rect x="48" y="175" width="854" height="1" fill="#1e293b" />
+    <rect x="415" y="23.5" width="120" height="2" fill="#005EB8" />
+    <rect x="415" y="174.5" width="120" height="2" fill="#005EB8" />
+
+    
+    <g transform="translate(475, 102)" text-anchor="middle">
+      
+      <text x="0" y="-44" font-family="&#39;Segoe UI&#39;, Arial, sans-serif" font-weight="700" font-size="11.5" letter-spacing="6" fill="#94a3b8">THE</text>
+
+      
+      <text x="0" y="6" font-family="&#39;Arial Black&#39;, &#39;Segoe UI&#39;, Impact, sans-serif" font-weight="900" font-size="48" letter-spacing="4" fill="#ffffff">SCOTTISH <tspan fill="#1d74c8">LEGENDS</tspan></text>
+
+      
+      <g transform="translate(0, 36)">
+        
+        <rect x="-15" y="-10" width="30" height="18" rx="2" fill="#005EB8" />
+        <line x1="-13" y1="-8" x2="13" y2="6" stroke="#ffffff" stroke-width="2.5" />
+        <line x1="13" y1="-8" x2="-13" y2="6" stroke="#ffffff" stroke-width="2.5" />
+
+        <text x="-30" y="3" text-anchor="end" font-family="&#39;Segoe UI&#39;, Arial, sans-serif" font-weight="600" font-size="11.5" letter-spacing="4" fill="#cbd5e1">SIM RACING</text>
+        <text x="30" y="3" text-anchor="start" font-family="&#39;Segoe UI&#39;, Arial, sans-serif" font-weight="600" font-size="11.5" letter-spacing="4" fill="#cbd5e1">COMMUNITY</text>
+      </g>
+    </g>
+
+    
+  </g>
+</svg></a>
+					    </div>
+    
+       <div style="margin-top:0px; padding-top:10px;" class="header-card" >
+			 <div style="display:inline-block; text-align:left;  width:49%;"><button class="nav-btn"><a href="admin.html">Back</a></button></div>
+			 <div style="display:inline-block; text-align:right; width:50%;"><button onclick="showUpload()" class="btn-small btn-small-green">Upload Results</button>
+      	<button onclick="showConfig()" class="btn-small btn-small-blue">Configuration</button></div>
+		   </div>
+
+      	
+      	
+     
+
+      
+      
+      
+        <!-- Categories Management Section -->
+        <div class="category-bar">
+            <div style="flex: 1; min-width: 280px;">
+                <h2 style="font-size: 0.95rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">Championship Categories</h2>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="newCategoryName" placeholder="e.g. GT3 Sprint Championship" onkeypress="if(event.key==='Enter') addCategory()">
+                    <button onclick="addCategory()" class="btn-small btn-small-blue" style="white-space: nowrap;">+ Add Category</button>
+                </div>
+            </div>
+            <div style="flex: 2; min-width: 280px;">
+                <label>Active Categories (Click × to remove)</label>
+                <div id="categoryTagsList" class="category-tags">
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">Loading categories...</span>
+                </div>
+            </div>
+          
+        </div>
+        
+          <!-- Edit Configuration Details -->
+            <div class="card hidden" id="configCard" style="border-color: var(--accent-blue);">
+                <h2>Edit Config Settings</h2>
+                
+             
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Team Name</label>
+                    <input type="text" id="teamName" placeholder="Your TeamName Here">
+                    </div>
+                    
+                    <div class="form-group">
+                    <label>Team Subtitle</label>
+                    <input type="text" id="teamSubtitle" placeholder="Team Subtitle Here">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Team Link</label>
+                    <input type="text" id="teamLink" placeholder="www.teamname.com">
+                    </div>
+                    
+                    <div class="form-group">
+                    <label>Appeal Link</label>
+                    <input type="text" id="appealLink" placeholder="https://www.teamname.com/appeal.html">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Web Page Title</label>
+                    <input type="text" id="pageTitle" placeholder="Team Name - Incident Reports">
+                    </div>
+                    
+                    
+                </div>
+                
+
+                <div class="form-row">
+                    <div class="form-group">
+                    <button id="saveConfigBtn" class="btn btn-success">Save Config</button>
+                    </div>
+                    <div class="form-group" style="text-align:right;">
+                	  <button type="button" onclick="closeConfig()" class="btn btn-primary">Close</button>
+                    </div> 
+                </div>
+                <div id="configStatus" class="status-msg"></div>       
+            </div>
+
+       <!-- <div class="grid-top"> -->
+            <!-- Upload ACC JSON or Stewarding CSV -->
+            <div class="card hidden" id="uploadCard" style="border-color: var(--accent-blue);">
+                <h2>Upload Session (JSON or CSV)</h2>
+                
+                <div class="form-row">
+                <div class="form-group">
+                    <label>Championship / Category</label>
+                    <select id="uploadCategorySelect">
+                        <option value="">-- Uncategorized --</option>
+                    </select>
+                </div>
+            
+                <div class="form-group">
+                    <label>Session Date (Auto-filled from File or Editable)</label>
+                    <input type="date" id="sessionDate">
+                </div>
+              </div>
+          
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Track Name</label>
+                        <select id="trackName">
+                            <option value="">-- Select Track --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Race Number</label>
+                        <input type="number" id="sessionType" placeholder="e.g. 1">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>ACC Replay File Link (Optional)</label>
+                    <input type="text" id="replayLink" placeholder="https://drive.google.com/drive/folders/xyz..">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Select ACC JSON File</label>
+                        <input type="file" id="jsonFile" accept=".json">
+                    </div>
+                    <div class="form-group">
+                        <label>Select Stewarding CSV File</label>
+                        <input type="file" id="csvIncidentFile" accept=".csv,text/csv">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+			                    <button type="button" onclick="processAndUploadJson()" class="btn btn-primary">Upload JSON</button>
+		                </div>
+		                
+		                <div class="form-group">
+	                    <button type="button" onclick="processAndUploadCsv()" class="btn btn-success">Upload CSV</button>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="text-align:right;">
+                	<button type="button" id="showEdit" onclick="closeUpload()" class="btn btn-primary">Close</button>
+                </div> 
+            </div>
+            
+       
+
+       
+
+        <!-- Select Existing Sessions -->
+        <div class="card">
+            <h2>Select Incident Report</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Filter by Category</label>
+                    <select id="filterCategorySelect" onchange="filterSessionDropdown()">
+                        <option value="ALL">All Categories</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Uploaded Sessions</label>
+                    <select id="sessionSelect" onchange="onSessionSelectChange(this.value)">
+                        <option value="">-- Loading sessions --</option>
+                    </select>
+                </div>
+            	
+            </div>
+            <div class="form-group" style="text-align:right;">
+                	<button type="button" id="showEdit" onclick="showEdit()" class="btn-small btn-small-red">Edit Session Details</button>
+                </div>    
+        </div>
+        
+        
+            <!-- Manage Existing Sessions -->
+            <div class="card hidden" id="editCard" style="border-color: var(--accent-blue);">
+                <h2>Edit Session Details</h2>
+                <!-- Session Metadata Edit Form Fields -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Edit Category</label>
+                        <select id="editSessionCategory">
+                            <option value="">-- Uncategorized --</option>
+                        </select>
+                    </div>
+              
+                    <div class="form-group">
+                        <label>Edit Track Name</label>
+                        <select id="editTrackName">
+                            <option value="">-- Select Track --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Edit Race Number</label>
+                        <input type="number" id="editSessionType">
+                    </div>
+              
+                <div class="form-group">
+                    <label>Edit Session Date</label>
+                    <input type="date" id="editSessionDate">
+                </div>
+              </div>
+                <div class="form-group">
+                    <label>ACC Replay File Link (Optional)</label>
+                    <input type="text" id="editreplayLink" placeholder="https://drive.google.com/drive/folders/xyz..">
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="editEnableAppeal" checked>
+                    <label for="editEnableAppeal">Enable Appeal</label>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                    <button onclick="saveSessionDetails()" class="btn btn-success">Save Session Details</button> &nbsp; 
+                    <button onclick="deleteCurrentSession()" class="btn btn-danger">Delete Session</button>
+                    </div>
+                    <div class="form-group" style="text-align:right;">
+                	<button type="button" onclick="closeEdit()" class="btn btn-primary">Close</button>
+                </div> 
+                </div>
+                
+                
+            </div>
+       <!-- </div> --> <!-- End Grid top -->
+       
+            
+        <!-- Summary Card (Appears above Select Incident Report when Show Summary is clicked) -->
+        <div id="summaryCard" class="card" style="display: none; margin-bottom: 20px; border-color: var(--accent-blue);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="margin: 0;">Session Penalties Summary</h2>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button onclick="exportSummaryHtml()" class="btn btn-success">Export HTML</button>
+                    <button onclick="exportSummaryCsv()" class="btn btn-success">Export CSV</button>
+                    <button onclick="closeSummary()" class="btn btn-danger">Close</button>
+                </div>
+            </div>
+            <div class="table-wrap" style="border: 1px solid var(--border); border-radius: 6px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Driver Name</th>
+                            <th>Car Number</th>
+                            <th>Penalty</th>
+                            <th>Replay Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTableBody">
+                        <tr><td colspan="4" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No penalties applied.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+
+        <!-- Incidents Editor Table -->
+        <div class="card" style="padding:0; overflow:hidden;">
+            <div style="padding:1.25rem; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                <h2 style="margin:0;">Session Incidents &amp; Steward Verdicts</h2>
+                <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                    <button type="button" onclick="addBlankIncident()" class="btn">+ Add Manual Incident</button>
+                    <button type="button" id="showSummary" onclick="showSummary()" class="btn">Show Summary</button>
+                    <span id="incidentCount" style="color:var(--text-muted); font-size:0.85rem;">0 incidents</span>
+                </div>
+            </div>
+            <div class="table-wrap" style="border:none; border-radius:0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:78px;">Time</th>
+                            <th style="width:220px;">Primary Driver</th>
+                            <th style="width:52px; margin:0px 0px 0px 0px;">&nbsp;</th>
+                            <th style="width:220px;">Secondary Driver</th>
+                            <th style="width:210px;">Reason / Offence</th>
+                            <th style="width:180px;">Penalty</th>
+                            <th>Notes</th>
+                            <th style="width:170px;">Status</th>
+                            <th style="width:80px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="incidentsBody">
+                        <tr><td colspan="10" style="text-align:center; padding:2rem; color:var(--text-muted);">Select or upload a session to manage incidents.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div style="width:100%; text-align:center; margin-top:8px;"><a href="#pagetop" onclick="goToTop(event)" class="back-btn">&#8593; Back to Top</a></div>
+    </div>
+
+    <div id="toast" class="toast">Saved!</div>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-copy">
+                <p id="commNameDisplay"></p>ACC Community Leaderboard Manager v1.0
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
+    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function verifyAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = 'login.html';
+            }
+        }
+        verifyAuth();
+        
+        const TRACK_NAMES = {
+            'Barcelona': 'Barcelona', 'Brands Hatch': 'Brands Hatch', 'COTA': 'COTA',
+            'Donington Park': 'Donington Park', 'Hungaroring': 'Hungaroring', 'Indianapolis': 'Indianapolis',
+            'Kyalami': 'Kyalami', 'Laguna Seca': 'Laguna Seca', 'Misano': 'Misano', 'Monza Circuit': 'Monza Circuit',
+            'Bathurst': 'Bathurst', 'Nürburgring': 'Nürburgring', 'Nordschleife': 'Nordschleife',
+            'Oulton Park': 'Oulton Park', 'Paul Ricard': 'Paul Ricard', 'Red Bull Ring': 'Red Bull Ring',
+            'Silverstone': 'Silverstone', 'Snetterton': 'Snetterton', 'Spa-Francorchamps': 'Spa-Francorchamps',
+            'Suzuka': 'Suzuka', 'Valencia': 'Valencia', 'Watkins Glen': 'Watkins Glen', 'Zandvoort': 'Zandvoort', 'Zolder': 'Zolder', 'Imola': 'Imola'
+        };
+        
+       // read stewarding config
+		    async function loadConfig() {
+		        try {
+		            const { data, error } = await supabaseClient
+		                .from('stewarding_config')
+		                .select('*')
+		                .limit(1)
+		                .single();
+
+		            if (error) {
+		                console.warn('No configuration found in config table:', error.message);
+		                return;
+		            }
+
+		            if (data) {
+		            	
+		            	  document.getElementById('teamName').value = data.team_name || '';
+		            	  document.getElementById('teamSubtitle').value = data.team_subtitle || '';
+		            	  document.getElementById('teamLink').value = data.team_link || '';
+		            	  document.getElementById('appealLink').value = data.appeal_link || '';
+		            	  document.getElementById('pageTitle').value = data.page_title || '';
+		               
+		                /*
+		                const teamname = document.getElementById('teamName');
+		                const teamsubtitle = document.getElementById('teamSubtitle');
+		                const teamlink = document.getElementById('teamLink');
+		                const appeallink = document.getElementById('appealLink');
+		                
+		                if (teamname) teamname.textContent = data.team_name || 'Steward Incident Manager';
+		                if (teamsubtitle) teamsubtitle.textContent = data.team_subtitle || 'Official Incident Report Manager';
+		                if (teamlink) teamlink.textContent = data.team_link || 'https://www.link.com';
+		                if (appeallink) appeallink.textContent = data.appeal_link || 'https://www.appeal.com';
+		                */
+   
+		            }
+		        } catch (err) {
+		            console.error('Error loading site configuration:', err);
+		        }
+		    }
+		    
+		    // SAVE CONFIG
+		    document.getElementById('saveConfigBtn').addEventListener('click', async () => {
+		    	
+            const teamname = document.getElementById('teamName').value.trim();
+            const teamsubtitle = document.getElementById('teamSubtitle').value.trim();
+            const teamlink = document.getElementById('teamLink').value.trim();
+            const appeallink = document.getElementById('appealLink').value.trim();
+            const pagetitle = document.getElementById('pageTitle').value.trim();
+
+            const statusDiv = document.getElementById('configStatus');
+
+            statusDiv.style.color = '#e2e8f0';
+            statusDiv.innerText = 'Saving configuration...';
+
+            try {
+                const { data: existingData, error: fetchError } = await supabaseClient
+                    .from('stewarding_config')
+                    .select('id')
+                    .limit(1);
+
+                if (fetchError) throw fetchError;
+
+                let error;
+                const payload = {
+                    team_name: teamname,
+                    team_subtitle: teamsubtitle,
+                    team_link: teamlink,
+                    appeal_link: appeallink,
+                    page_title: pagetitle
+                };
+
+                if (existingData && existingData.length > 0) {
+                    const rowId = existingData[0].id;
+                    const res = await supabaseClient
+                        .from('stewarding_config')
+                        .update(payload)
+                        .eq('id', rowId);
+                    error = res.error;
+                } else {
+                    const res = await supabaseClient
+                        .from('stewarding_config')
+                        .insert([payload]);
+                    error = res.error;
+                }
+
+                if (error) throw error;
+
+                
+
+                statusDiv.style.color = '#68d391';
+                statusDiv.innerText = 'Configuration saved successfully!';
+                loadConfig();
+            } catch (err) {
+                statusDiv.style.color = '#fc8181';
+                statusDiv.innerText = 'Error saving configuration: ' + err.message;
+            }
+        });
+
+        // Helper: Converts YYYY-MM-DD (DB format) to DD-MM-YYYY for display & filenames
+        function formatDateForDisplay(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        function slugifyDot(str) {
+            return (str || '')
+                .toString()
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '.')
+                .replace(/^\.+|\.+$/g, '') || 'uncategorized';
+        }
+
+        function slugifyUnderscore(str) {
+            return (str || '')
+                .toString()
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'unknown_track';
+        }
+
+        function escapeXml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[<>&'"]/g, m => ({
+                '<': '&lt;',
+                '>': '&gt;',
+                '&': '&amp;',
+                "'": '&apos;',
+                '"': '&quot;'
+            }[m]));
+        }
+
+        // Set default today's date in YYYY-MM-DD for the HTML date input
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const defaultDateStr = `${yyyy}-${mm}-${dd}`;
+        document.getElementById('sessionDate').value = defaultDateStr;
+
+        let currentSessionId = null;
+        let sessionsCache = [];
+        let categoriesCache = [];
+        let cachedIncidents = [];
+
+        async function logout() {
+            await supabaseClient.auth.signOut();
+            window.location.href = 'login.html';
+        }
+        
+        function populateTrackDropdowns() {
+            const selects = [document.getElementById('trackName'), document.getElementById('editTrackName')];
+            const sortedTracks = Object.entries(TRACK_NAMES).sort((a, b) => a[1].localeCompare(b[1]));
+
+            selects.forEach(select => {
+                if (!select) return;
+                const currentVal = select.value;
+                select.innerHTML = '<option value="">-- Select Track --</option>';
+                sortedTracks.forEach(([key, name]) => {
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+                if (currentVal) select.value = currentVal;
+            });
+        }
+        
+        async function loadProfiles() {
+            try {
+                const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+                if (authError || !user) {
+                    console.warn('No authenticated user found:', authError?.message || '');
+                    return;
+                }
+
+                const { data, error } = await supabaseClient
+                    .from('profiles')
+                    .select('username')
+                    .eq('id', user.id)
+                    .single();
+
+                if (error) {
+                    console.warn('Profile not found:', error.message);
+                    return;
+                }
+
+                if (data) {
+                    document.getElementById('prousername').textContent = data.username || '';
+                }
+            } catch (err) {
+                console.error('Error loading profiles:', err);
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 2500);
+        }
+
+        // --- ROW EDIT HIGHLIGHTING ---
+        function handleIncidentFieldEdit(event) {
+            const el = event.target;
+            if (!el || !el.id) return;
+
+            const match = el.id.match(/^(reason|penalty|notes|status)-(.+)$/);
+            if (!match) return;
+
+            const incidentId = match[2];
+            const row = document.getElementById(`row-${incidentId}`);
+            if (row) {
+                row.classList.add('row-edited');
+            }
+        }
+
+        const incidentsBodyEl = document.getElementById('incidentsBody');
+        incidentsBodyEl.addEventListener('input', handleIncidentFieldEdit);
+        incidentsBodyEl.addEventListener('change', handleIncidentFieldEdit);
+
+        // --- CSV PARSING & SESSION UPLOAD TO stewarding_sessions + stewarding_incidents ---
+        function parseCsvRows(csvText) {
+            const rows = [];
+            let currentRow = [];
+            let currentField = '';
+            let inQuotes = false;
+
+            const normalized = csvText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+            for (let i = 0; i < normalized.length; i++) {
+                const ch = normalized[i];
+                const nextCh = normalized[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && nextCh === '"') {
+                        currentField += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentField += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        currentRow.push(currentField);
+                        currentField = '';
+                    } else if (ch === '\n') {
+                        currentRow.push(currentField);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                    } else {
+                        currentField += ch;
+                    }
+                }
+            }
+
+            if (currentField.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentField);
+                rows.push(currentRow);
+            }
+
+            return rows;
+        }
+
+        function parseIntOrNull(val) {
+            if (val === null || val === undefined) return null;
+            const cleaned = String(val).trim().replace(/^#/, '');
+            if (!cleaned) return null;
+            const num = Number(cleaned);
+            if (!Number.isFinite(num)) return null;
+            return Math.trunc(num);
+        }
+
+        function cleanDriverText(val) {
+            if (!val) return '';
+            return String(val)
+                .split('\n')
+                .map(part => part.trim())
+                .filter(Boolean)
+                .join(' / ');
+        }
+
+        function formatPenaltyFromCsvSeconds(rawSeconds, numericSeconds) {
+            if (Number.isFinite(numericSeconds)) {
+                if (numericSeconds === 0) return 'No Further Action';
+                if (numericSeconds === 1000) return 'Disqualified';
+                if (numericSeconds === 2000) return 'Under Investigation';
+                return `${numericSeconds} Seconds`;
+            }
+
+            const trimmed = String(rawSeconds || '').trim();
+            return trimmed || 'No Further Action';
+        }
+
+        function extractDateFromFilenameOrFile(file) {
+            if (!file) return defaultDateStr;
+            const isoMatch = file.name.match(/(\d{4})[-_](\d{2})[-_](\d{2})/);
+            if (isoMatch) {
+                return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+            }
+            const dmyMatch = file.name.match(/\b(\d{1,2})[-_](\d{1,2})[-_](\d{2,4})\b/);
+            if (dmyMatch) {
+                const day = String(dmyMatch[1]).padStart(2, '0');
+                const month = String(dmyMatch[2]).padStart(2, '0');
+                let year = dmyMatch[3];
+                if (year.length === 2) year = `20${year}`;
+                return `${year}-${month}-${day}`;
+            }
+            if (file.lastModified) {
+                return new Date(file.lastModified).toISOString().split('T')[0];
+            }
+            return defaultDateStr;
+        }
+
+        document.getElementById('csvIncidentFile').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            document.getElementById('sessionDate').value = extractDateFromFilenameOrFile(file);
+        });
+
+        async function processAndUploadCsv() {
+            const fileInput = document.getElementById('csvIncidentFile');
+            if (!fileInput.files.length) return alert('Please select a CSV file first.');
+
+            const categoryId = document.getElementById('uploadCategorySelect').value || null;
+            const trackName = document.getElementById('trackName').value.trim() || 'Unknown Track';
+            const sessionType = document.getElementById('sessionType').value.trim() || 'Race';
+            const sessionDate = document.getElementById('sessionDate').value || defaultDateStr;
+            const replayLink = document.getElementById('replayLink').value.trim() || null;
+
+            try {
+                const text = await fileInput.files[0].text();
+                const parsedRows = parseCsvRows(text);
+
+                if (parsedRows.length < 2) {
+                    return alert('CSV file appears to be empty or missing a header row.');
+                }
+
+                const headers = parsedRows[0].map(h => h.replace(/^\uFEFF/, '').trim());
+                const colIndex = {};
+                headers.forEach((h, idx) => {
+                    colIndex[h.toLowerCase()] = idx;
+                });
+
+                const getCol = (row, ...names) => {
+                    for (const name of names) {
+                        const idx = colIndex[name.toLowerCase()];
+                        if (idx !== undefined && idx < row.length) {
+                            return row[idx];
+                        }
+                    }
+                    return '';
+                };
+
+                let skippedZeroCount = 0;
+                let skippedBlankPerpCount = 0;
+                const incidentDrafts = [];
+
+                for (let r = 1; r < parsedRows.length; r++) {
+                    const row = parsedRows[r];
+                    const hasAnyValue = row.some(cell => String(cell || '').trim() !== '');
+                    if (!hasAnyValue) continue;
+
+                    const driverName = cleanDriverText(getCol(row, 'Driver_Perpetrator', 'driver_perpetrator'));
+                    if (!driverName) {
+                        skippedBlankPerpCount++;
+                        continue;
+                    }
+
+                    const rawSecondsStr = String(getCol(row, 'seconds') || '').trim();
+                    const numericSeconds = rawSecondsStr !== '' ? Number(rawSecondsStr) : NaN;
+
+                    // Ignore rows where seconds = 0 (or blank seconds)
+                    if (rawSecondsStr === '' || (Number.isFinite(numericSeconds) && numericSeconds === 0)) {
+                        skippedZeroCount++;
+                        continue;
+                    }
+
+                    const carNumber = parseIntOrNull(getCol(row, 'car'));
+                    const penaltyValue = formatPenaltyFromCsvSeconds(rawSecondsStr, numericSeconds);
+                    const stewardNotes = String(getCol(row, 'description') || '').trim();
+                    const sessionTime = String(getCol(row, 'time') || '').trim();
+                    const secondaryCarNumber = parseIntOrNull(getCol(row, 'victim_car'));
+                    const secondaryDriverName = cleanDriverText(getCol(row, 'Driver_Victim', 'driver_victim'));
+                    const offenceReason = String(getCol(row, 'reason') || '').trim();
+
+                    incidentDrafts.push({
+                        lap: null,
+                        session_time: sessionTime,
+                        car_number: carNumber,
+                        driver_name: driverName,
+                        secondary_car_number: secondaryCarNumber,
+                        secondary_driver_name: secondaryDriverName,
+                        reason: offenceReason || (secondaryCarNumber ? `Contact / Incident with Car #${secondaryCarNumber}` : 'Single car incident / off-track'),
+                        penalty: penaltyValue,
+                        steward_notes: stewardNotes,
+                        status: Number.isFinite(numericSeconds) && numericSeconds > 0 ? 'Penalty Applied' : 'Pending Review'
+                    });
+                }
+
+                if (incidentDrafts.length === 0) {
+                    return alert(`No valid incident rows to import (${skippedZeroCount} with 0s skipped, ${skippedBlankPerpCount} with blank Driver_Perpetrator skipped).`);
+                }
+
+                const { data: sessionData, error: sessionErr } = await supabaseClient
+                    .from('stewarding_sessions')
+                    .insert([{
+                        category_id: categoryId,
+                        track_name: trackName,
+                        session_type: sessionType,
+                        session_date: sessionDate,
+                        replay_link: replayLink
+                    }])
+                    .select()
+                    .single();
+
+                if (sessionErr) throw sessionErr;
+
+                const recordsToInsert = incidentDrafts.map(item => ({
+                    ...item,
+                    session_id: sessionData.id
+                }));
+
+                const { error: incErr } = await supabaseClient
+                    .from('stewarding_incidents')
+                    .insert(recordsToInsert);
+
+                if (incErr) throw incErr;
+
+                showToast(`Imported ${recordsToInsert.length} incident(s) (${skippedZeroCount} 0s, ${skippedBlankPerpCount} blank perpetrator skipped)`);
+                fileInput.value = '';
+                document.getElementById('filterCategorySelect').value = 'ALL';
+                await loadSessionsList(sessionData.id);
+            } catch (err) {
+                alert('CSV upload failed: ' + err.message);
+                console.error(err);
+            }
+        }
+
+        // --- PENALTY CONVERSION & SUMMARY AGGREGATION ---
+        const PENALTY_VALUE_MAP = {
+            'no further action': 0,
+            '5 seconds': 5,
+            '10 seconds': 10,
+            '15 seconds': 15,
+            '20 seconds': 20,
+            '25 seconds': 25,
+            '30 seconds': 30,
+            '35 seconds': 35,
+            '40 seconds': 40,
+            '45 seconds': 45,
+            '50 seconds': 50,
+            '55 seconds': 55,
+            '60 seconds': 60,
+            '70 seconds': 70,
+            '80 seconds': 80,
+            'disqualified': 1000,
+            'under investigation': 2000
+        };
+
+        function getPenaltyNumericValue(penaltyStr) {
+            if (!penaltyStr) return 0;
+            const normalized = String(penaltyStr).trim().toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(PENALTY_VALUE_MAP, normalized)) {
+                return PENALTY_VALUE_MAP[normalized];
+            }
+            const match = normalized.match(/^(\d+)\s*seconds?$/);
+            return match ? parseInt(match[1], 10) : 0;
+        }
+
+        function formatPenaltySummary(totalSeconds) {
+            if (totalSeconds >= 2000) {
+                const remainder = totalSeconds - 2000;
+                return remainder > 0
+                    ? `Under Investigation + ${remainder}s (${totalSeconds})`
+                    : `Under Investigation (${totalSeconds})`;
+            }
+            if (totalSeconds >= 1000) {
+                const remainder = totalSeconds - 1000;
+                return remainder > 0
+                    ? `Disqualified + ${remainder}s (${totalSeconds})`
+                    : `Disqualified (${totalSeconds})`;
+            }
+            return `${totalSeconds} ${totalSeconds === 1 ? 'Second' : 'Seconds'}`;
+        }
+
+        function getPenaltySummaryList() {
+            const penalties = cachedIncidents.filter(inc => inc.status === 'Penalty Applied');
+            const groupedMap = new Map();
+
+            penalties.forEach(inc => {
+                const rawName = (inc.driver_name || 'Unknown').trim() || 'Unknown';
+                const key = rawName.toLowerCase();
+                const points = getPenaltyNumericValue(inc.penalty);
+                const replayTime = (inc.session_time || '').trim();
+                const carNum = inc.car_number ?? '-';
+
+                if (!groupedMap.has(key)) {
+                    groupedMap.set(key, {
+                        driver_name: rawName,
+                        car_numbers: new Set(),
+                        total_seconds: 0,
+                        replay_times: []
+                    });
+                }
+
+                const entry = groupedMap.get(key);
+                if (carNum !== '-' && carNum !== '') {
+                    entry.car_numbers.add(String(carNum));
+                }
+                entry.total_seconds += points;
+                if (replayTime) {
+                    entry.replay_times.push(replayTime);
+                }
+            });
+
+            const summaryList = Array.from(groupedMap.values()).map(entry => ({
+                driver_name: entry.driver_name,
+                car_number: entry.car_numbers.size > 0 ? Array.from(entry.car_numbers).join(' / ') : '-',
+                total_seconds: entry.total_seconds,
+                penalty_display: formatPenaltySummary(entry.total_seconds),
+                replay_times_display: entry.replay_times.length > 0 ? entry.replay_times.join(' / ') : '-'
+            }));
+
+            summaryList.sort((a, b) => a.driver_name.localeCompare(b.driver_name));
+            return summaryList;
+        }
+
+        function showSummary() {
+            const summaryCard = document.getElementById('summaryCard');
+            const tbody = document.getElementById('summaryTableBody');
+            const summaryList = getPenaltySummaryList();
+
+            if (summaryList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No drivers with status "Penalty Applied" in this session.</td></tr>';
+            } else {
+                tbody.innerHTML = summaryList.map(item => `
+                    <tr>
+                        <td><strong>${escapeHtml(item.driver_name)}</strong></td>
+                        <td>${escapeHtml(item.car_number)}</td>
+                        <td title="${item.total_seconds}s">${escapeHtml(item.penalty_display)}</td>
+                        <td>${escapeHtml(item.replay_times_display)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            summaryCard.style.display = 'block';
+            summaryCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function closeSummary() {
+            document.getElementById('summaryCard').style.display = 'none';
+        }
+
+        // Export HTML
+        function exportSummaryHtml() {
+            const summaryList = getPenaltySummaryList();
+            if (summaryList.length === 0) {
+                return alert('No penalty records to export.');
+            }
+
+            const sessionObj = sessionsCache.find(s => s.id === currentSessionId) || {};
+            const categoryObj = categoriesCache.find(c => c.id === sessionObj.category_id);
+
+            const categoryName = categoryObj ? categoryObj.name : 'Uncategorized';
+            const trackName = sessionObj.track_name || 'Unknown Track';
+            const roundNum = sessionObj.session_type ?? '-';
+            const formattedDate = formatDateForDisplay(sessionObj.session_date) || '00-00-0000';
+
+            const filename = `${slugifyDot(categoryName)}_Round-${slugifyDot(roundNum)}_${slugifyUnderscore(trackName)}_${formattedDate}.html`;
+
+            const rowsHtml = summaryList.map(item => `
+                <tr>
+                    <td><strong>${escapeHtml(item.driver_name)}</strong></td>
+                    <td>#${escapeHtml(item.car_number)}</td>
+                    <td class="penalty">${escapeHtml(item.penalty_display)}</td>
+                    <td>${escapeHtml(item.replay_times_display)}</td>
+                </tr>
+            `).join('');
+
+            const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penalty Summary - ${escapeHtml(categoryName)}</title>
+    <style>
+        body {
+            background: #0b0d10;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 2rem;
+            margin: 0;
+        }
+        .wrap {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #14181f;
+            border: 1px solid #2a3241;
+            border-top: 3px solid #e10600;
+            border-radius: 8px;
+            padding: 1.5rem 2rem;
+        }
+        h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        h1 span { color: #e10600; }
+        .meta {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+        .meta span {
+            color: #ECE706;
+            font-weight: 600;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #0e1116;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        th {
+            background: #101318;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            text-align: left;
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #2a3241;
+        }
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #2a3241;
+            font-size: 0.9rem;
+        }
+        tr:last-child td { border-bottom: none; }
+        .penalty {
+            color: #41BD22;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1><span>//</span> Steward Penalty Summary</h1>
+        <div class="meta">
+            Championship: <span>${escapeHtml(categoryName)}</span> |
+            Round: <span>${escapeHtml(roundNum)}</span> |
+            Track: <span>${escapeHtml(trackName)}</span> |
+            Date: <span>${escapeHtml(formattedDate)}</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Driver Name</th>
+                    <th>Car #</th>
+                    <th>Penalty</th>
+                    <th>Replay Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rowsHtml}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>`;
+
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Export CSV
+        function exportSummaryCsv() {
+            const summaryList = getPenaltySummaryList();
+            if (summaryList.length === 0) {
+                return alert('No penalty records to export.');
+            }
+
+            const sessionObj = sessionsCache.find(s => s.id === currentSessionId) || {};
+            const categoryObj = categoriesCache.find(c => c.id === sessionObj.category_id);
+
+            const categoryName = categoryObj ? categoryObj.name : 'Uncategorized';
+            const trackName = sessionObj.track_name || 'Unknown Track';
+            const roundNum = sessionObj.session_type ?? '-';
+            const formattedDate = formatDateForDisplay(sessionObj.session_date) || '00-00-0000';
+
+            const filename = `${slugifyDot(categoryName)}_Round-${slugifyDot(roundNum)}_${slugifyUnderscore(trackName)}_${formattedDate}.csv`;
+
+            let csvContent = 'driver_name,car_number,penalty_seconds,penalty,session_time\r\n';
+            summaryList.forEach(item => {
+                const driver = `"${item.driver_name.replace(/"/g, '""')}"`;
+                const carnum = `"${item.car_number.replace(/"/g, '""')}"`;
+                const secs = `"${item.total_seconds}"`;
+                const penalty = `"${item.penalty_display.replace(/"/g, '""')}"`;
+                const time = `"${item.replay_times_display.replace(/"/g, '""')}"`;
+                csvContent += `${driver},${carnum},${secs},${penalty},${time}\r\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- CATEGORY MANAGEMENT ---
+        async function loadCategories() {
+            const { data, error } = await supabaseClient
+                .from('stewarding_categories')
+                .select('*')
+                .order('name', { ascending: true });
+
+            if (error) {
+                console.error('Error loading categories:', error);
+                return;
+            }
+
+            categoriesCache = data || [];
+            renderCategoryUI();
+        }
+
+        function renderCategoryUI() {
+            const tagsContainer = document.getElementById('categoryTagsList');
+            const uploadSelect = document.getElementById('uploadCategorySelect');
+            const filterSelect = document.getElementById('filterCategorySelect');
+            const editSelect = document.getElementById('editSessionCategory');
+
+            const currentFilterVal = filterSelect.value;
+
+            if (categoriesCache.length === 0) {
+                tagsContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">No categories added yet.</span>';
+            } else {
+                tagsContainer.innerHTML = categoriesCache.map(c => `
+                    <span class="cat-pill">
+                        ${escapeHtml(c.name)}
+                        <button onclick="deleteCategory('${c.id}', '${escapeAttr(c.name)}')" title="Delete category">×</button>
+                    </span>
+                `).join('');
+            }
+
+            const baseOptions = '<option value="">-- Uncategorized --</option>' + 
+                categoriesCache.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+            uploadSelect.innerHTML = baseOptions;
+            editSelect.innerHTML = baseOptions;
+
+            filterSelect.innerHTML = '<option value="ALL">All Categories</option>' +
+                '<option value="UNCATEGORIZED">Uncategorized</option>' +
+                categoriesCache.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+            if (currentFilterVal) filterSelect.value = currentFilterVal;
+        }
+
+        async function addCategory() {
+            const input = document.getElementById('newCategoryName');
+            const name = input.value.trim();
+            if (!name) return alert('Please enter a category name.');
+
+            const { error } = await supabaseClient
+                .from('stewarding_categories')
+                .insert([{ name }]);
+
+            if (error) {
+                alert('Could not add category: ' + error.message);
+            } else {
+                input.value = '';
+                showToast('Category added!');
+                await loadCategories();
+            }
+        }
+
+        async function deleteCategory(id, name) {
+            if (!confirm(`Delete category "${name}"? Sessions in this category will become Uncategorized.`)) return;
+
+            const { error } = await supabaseClient
+                .from('stewarding_categories')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                alert('Error deleting category: ' + error.message);
+            } else {
+                showToast('Category deleted');
+                await loadCategories();
+                await loadSessionsList(currentSessionId);
+            }
+        }
+
+        // --- JSON FILE PARSING & UPLOAD ---
+        async function readAccJsonFile(file) {
+            const buffer = await file.arrayBuffer();
+            const bytes = new Uint8Array(buffer);
+            let text;
+            if (bytes[0] === 0xFF && bytes[1] === 0xFE) {
+                text = new TextDecoder('utf-16le').decode(buffer);
+            } else if (bytes[0] === 0xFE && bytes[1] === 0xFF) {
+                text = new TextDecoder('utf-16be').decode(buffer);
+            } else {
+                text = new TextDecoder('utf-8').decode(buffer);
+            }
+            text = text.replace(/\u0000/g, '').trim();
+            return JSON.parse(text);
+        }
+
+        document.getElementById('jsonFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const filenameMatch = file.name.match(/(\d{4}[-_]\d{2}[-_]\d{2})/);
+                if (filenameMatch) {
+                    const extractedDate = filenameMatch[1].replace(/_/g, '-');
+                    document.getElementById('sessionDate').value = extractedDate;
+                } else if (file.lastModified) {
+                    const modDate = new Date(file.lastModified).toISOString().split('T')[0];
+                    document.getElementById('sessionDate').value = modDate;
+                }
+
+                const json = await readAccJsonFile(file);
+                if (json.trackName) document.getElementById('trackName').value = json.trackName;
+                if (json.sessionType) document.getElementById('sessionType').value = json.sessionType;
+            } catch (err) {
+                alert('Could not parse JSON preview: ' + err.message);
+            }
+        });
+
+        async function processAndUploadJson() {
+            const fileInput = document.getElementById('jsonFile');
+            if (!fileInput.files.length) return alert('Please select an ACC JSON file first.');
+
+            const categoryId = document.getElementById('uploadCategorySelect').value || null;
+            const trackName = document.getElementById('trackName').value.trim() || 'Unknown Track';
+            const replayLink = document.getElementById('replayLink').value.trim() || null;
+            const sessionType = document.getElementById('sessionType').value.trim() || 'Race';
+            const sessionDate = document.getElementById('sessionDate').value;
+
+            try {
+                const json = await readAccJsonFile(fileInput.files[0]);
+
+                const carMap = {};
+                const lines = json.sessionResult?.leaderBoardLines || json.leaderBoardLines || json.result?.leaderBoardLines || [];
+                lines.forEach(line => {
+                    const carInfo = line.car || line;
+                    const carId = carInfo.carId !== undefined ? carInfo.carId : line.carId;
+                    const raceNumber = carInfo.raceNumber !== undefined ? carInfo.raceNumber : carInfo.carNumber;
+                    const drivers = carInfo.drivers || line.drivers || [];
+                    
+                    const driverNames = drivers.map(d => {
+                        const first = d.firstName || d.Firstname || '';
+                        const last = d.lastName || d.Lastname || '';
+                        return `${first} ${last}`.trim();
+                    }).filter(Boolean).join(' / ');
+
+                    if (carId !== undefined || raceNumber !== undefined) {
+                        if (carId !== undefined) carMap[carId] = { raceNumber: raceNumber ?? carId, driverName: driverNames || 'Unknown Driver' };
+                        if (raceNumber !== undefined) carMap[raceNumber] = { raceNumber, driverName: driverNames || 'Unknown Driver' };
+                    }
+                });
+
+                const rawIncidents = json.incidents || [];
+                
+                rawIncidents.forEach(inc => {
+                    const carsList = inc.cars || [];
+                    carsList.forEach(c => {
+                        const cId = c.id !== undefined ? c.id : c.carId;
+                        const cNum = c.carNumber !== undefined ? c.carNumber : c.car_number;
+                        const drivers = c.drivers || (c.driver ? [c.driver] : []);
+                        
+                        const driverNames = drivers.map(d => {
+                            const first = d.firstName || d.Firstname || '';
+                            const last = d.lastName || d.Lastname || '';
+                            return `${first} ${last}`.trim();
+                        }).filter(Boolean).join(' / ');
+
+                        if (cId !== undefined && (!carMap[cId] || carMap[cId].driverName === 'Unknown Driver')) {
+                            carMap[cId] = { raceNumber: cNum ?? cId, driverName: driverNames || 'Unknown Driver' };
+                        }
+                        if (cNum !== undefined && (!carMap[cNum] || carMap[cNum].driverName === 'Unknown Driver')) {
+                            carMap[cNum] = { raceNumber: cNum, driverName: driverNames || 'Unknown Driver' };
+                        }
+                    });
+                });
+
+                const { data: sessionData, error: sessionErr } = await supabaseClient
+                    .from('stewarding_sessions')
+                    .insert([{
+                        category_id: categoryId,
+                        track_name: trackName,
+                        session_type: sessionType,
+                        session_date: sessionDate,
+                        replay_link: replayLink
+                    }])
+                    .select()
+                    .single();
+
+                if (sessionErr) throw sessionErr;
+
+                const sortedIncidents = [...rawIncidents].sort((a, b) => (a.replayTime || 0) - (b.replayTime || 0));
+
+                const formattedIncidents = sortedIncidents.map(inc => {
+                    let formattedTime = '';
+                    const rTime = inc.replayTime || 0;
+                    if (typeof rTime === 'number') {
+                        const totalSec = Math.floor(rTime / 1000);
+                        const mins = Math.floor(totalSec / 60);
+                        const secs = String(totalSec % 60).padStart(2, '0');
+                        formattedTime = `${mins}:${secs}`;
+                    }
+
+                    const carsInInc = inc.cars || [];
+                    let primaryCarObj = carsInInc[0] || {};
+                    
+                    if (inc.yellowFlaggedCars && inc.yellowFlaggedCars.length > 0) {
+                        const flaggedId = inc.yellowFlaggedCars[0];
+                        const foundFlagged = carsInInc.find(c => c.id === flaggedId);
+                        if (foundFlagged) primaryCarObj = foundFlagged;
+                    }
+
+                    const primaryId = primaryCarObj.id !== undefined ? primaryCarObj.id : primaryCarObj.carId;
+                    const primaryNum = primaryCarObj.carNumber !== undefined ? primaryCarObj.carNumber : primaryCarObj.car_number;
+                    
+                    const primaryCarData = carMap[primaryId] || carMap[primaryNum] || { 
+                        raceNumber: primaryNum ?? primaryId ?? null, 
+                        driverName: (primaryCarObj.drivers || []).map(d => `${d.firstName || ''} ${d.lastName || ''}`.trim()).filter(Boolean).join(' / ') || 'Unknown Driver' 
+                    };
+
+                    let secondaryCarNum = null;
+                    let secondaryDriverName = '';
+                    
+                    const otherCars = carsInInc.filter(c => c.id !== primaryId && c.carNumber !== primaryNum);
+                    if (otherCars.length > 0) {
+                        const secCar = otherCars[0];
+                        secondaryCarNum = secCar.carNumber !== undefined ? secCar.carNumber : secCar.car_number;
+                        const secDrivers = secCar.drivers || [];
+                        secondaryDriverName = secDrivers.map(d => `${d.firstName || ''} ${d.lastName || ''}`.trim()).filter(Boolean).join(' / ');
+                    } else if (inc.yellowFlaggedCars && inc.yellowFlaggedCars.length > 1) {
+                        const secId = inc.yellowFlaggedCars.find(id => id !== primaryId);
+                        if (secId) {
+                            const secCarInfo = carMap[secId] || carsInInc.find(c => c.id === secId);
+                            if (secCarInfo) {
+                                secondaryCarNum = secCarInfo.raceNumber || secCarInfo.carNumber || null;
+                                secondaryDriverName = secCarInfo.driverName || '';
+                            }
+                        }
+                    }
+
+                    let offenceReason = '';
+                    if (inc.gameContact === false) offenceReason = 'Yellow Flagger';
+
+                    let stewardNotes = '';
+                    if (secondaryCarNum) {
+                        stewardNotes = `Contact / Incident with Car #${secondaryCarNum}`;
+                    } else {
+                        stewardNotes = `Single car incident / off-track`;
+                    }
+
+                    return {
+                        session_id: sessionData.id,
+                        lap: null,
+                        session_time: formattedTime,
+                        car_number: primaryCarData.raceNumber ?? primaryNum ?? null,
+                        driver_name: primaryCarData.driverName || 'Unknown Driver',
+                        secondary_car_number: secondaryCarNum,
+                        secondary_driver_name: secondaryDriverName,
+                        reason: stewardNotes,
+                        penalty: 'No Further Action',
+                        steward_notes: offenceReason,
+                        status: 'Pending Review'
+                    };
+                });
+
+                if (formattedIncidents.length > 0) {
+                    const { error: incErr } = await supabaseClient
+                        .from('stewarding_incidents')
+                        .insert(formattedIncidents);
+                    if (incErr) throw incErr;
+                }
+
+                showToast(`Uploaded session with ${formattedIncidents.length} recorded incidents!`);
+                fileInput.value = '';
+                document.getElementById('filterCategorySelect').value = 'ALL';
+                await loadSessionsList(sessionData.id);
+            } catch (err) {
+                alert('Upload failed: ' + err.message);
+                console.error(err);
+            }
+        }
+
+        // --- SESSION LOADING & CASCADING FILTER ---
+        async function loadSessionsList(selectId = null) {
+            const { data, error } = await supabaseClient
+                .from('stewarding_sessions')
+                .select('*')
+                .order('category_id', { ascending: true })
+                .order('session_type', { ascending: true });
+
+            if (error) return console.error(error);
+
+            sessionsCache = data || [];
+            filterSessionDropdown(selectId);
+        }
+
+        function filterSessionDropdown(preferredSessionId = null) {
+            const filterCat = document.getElementById('filterCategorySelect').value;
+            const select = document.getElementById('sessionSelect');
+
+            let filtered = sessionsCache;
+            if (filterCat === 'UNCATEGORIZED') {
+                filtered = sessionsCache.filter(s => !s.category_id);
+            } else if (filterCat !== 'ALL') {
+                filtered = sessionsCache.filter(s => s.category_id === filterCat);
+            }
+
+            if (!filtered.length) {
+                select.innerHTML = '<option value="">No sessions in this category</option>';
+                currentSessionId = null;
+                document.getElementById('editTrackName').value = '';
+                document.getElementById('editSessionType').value = '';
+                document.getElementById('editSessionDate').value = '';
+                document.getElementById('editreplayLink').value = '';
+                document.getElementById('editSessionCategory').value = '';
+                document.getElementById('editEnableAppeal').checked = true;
+                document.getElementById('incidentsBody').innerHTML = '<tr><td colspan="10" style="text-align:center; padding:2rem; color:var(--text-muted);">No sessions available for this category.</td></tr>';
+                document.getElementById('incidentCount').textContent = '0 incidents';
+                cachedIncidents = [];
+                closeSummary();
+                return;
+            }
+
+            const catMap = {};
+            categoriesCache.forEach(c => {
+                catMap[c.id] = c.name;
+            });
+
+            select.innerHTML = filtered.map(s => {
+                const categoryName = (s.category_id && catMap[s.category_id]) ? catMap[s.category_id] : 'Uncategorized';
+                const displayDate = formatDateForDisplay(s.session_date);
+                return `<option value="${s.id}">${escapeHtml(categoryName)} - Round ${escapeHtml(s.session_type)} - ${escapeHtml(s.track_name)} - ${displayDate}</option>`;
+            }).join('');
+
+            const targetId = (preferredSessionId && filtered.some(s => s.id === preferredSessionId))
+                ? preferredSessionId
+                : filtered[0].id;
+
+            select.value = targetId;
+            onSessionSelectChange(targetId);
+        }
+
+        function onSessionSelectChange(sessionId) {
+            currentSessionId = sessionId;
+            const sessionObj = sessionsCache.find(s => s.id === sessionId);
+            if (sessionObj) {
+                document.getElementById('editTrackName').value = sessionObj.track_name || '';
+                document.getElementById('editSessionType').value = sessionObj.session_type || '';
+                document.getElementById('editSessionDate').value = sessionObj.session_date || '';
+                document.getElementById('editSessionCategory').value = sessionObj.category_id || '';
+                document.getElementById('editreplayLink').value = sessionObj.replay_link || '';
+                document.getElementById('editEnableAppeal').checked = sessionObj.enable_appeal !== false;
+            }
+            closeSummary();
+            loadSessionIncidents(sessionId);
+        }
+
+        async function saveSessionDetails() {
+            if (!currentSessionId) return alert('No session selected.');
+
+            const updatedData = {
+                category_id: document.getElementById('editSessionCategory').value || null,
+                track_name: document.getElementById('editTrackName').value.trim(),
+                session_type: document.getElementById('editSessionType').value.trim(),
+                session_date: document.getElementById('editSessionDate').value,
+                replay_link: document.getElementById('editreplayLink').value.trim(),
+                enable_appeal: document.getElementById('editEnableAppeal').checked
+            };
+
+            const { error } = await supabaseClient
+                .from('stewarding_sessions')
+                .update(updatedData)
+                .eq('id', currentSessionId);
+
+            if (error) {
+                alert('Error updating session: ' + error.message);
+            } else {
+                showToast('Session details updated!');
+                await loadSessionsList(currentSessionId);
+            }
+        }
+
+        function swapCars(id) {
+            const car1El = document.getElementById(`car1-${id}`);
+            const drv1El = document.getElementById(`drv1-${id}`);
+            const car2El = document.getElementById(`car2-${id}`);
+            const drv2El = document.getElementById(`drv2-${id}`);
+            if (!car1El || !drv1El || !car2El || !drv2El) return;
+
+            const tempCar = car1El.value;
+            const tempDrv = drv1El.value;
+
+            car1El.value = car2El.value;
+            drv1El.value = drv2El.value;
+
+            car2El.value = tempCar;
+            drv2El.value = tempDrv;
+
+            const row = document.getElementById(`row-${id}`);
+            if (row) row.classList.add('row-edited');
+
+            showToast('Swapped Primary & Secondary Car/Driver (click Save to store)');
+        }
+
+        async function loadSessionIncidents(sessionId) {
+            if (!sessionId) return;
+
+            const { data, error } = await supabaseClient
+                .from('stewarding_incidents')
+                .select('*')
+                .eq('session_id', sessionId);
+
+            if (error) return alert(error.message);
+
+            cachedIncidents = data || [];
+            cachedIncidents.sort((a, b) => {
+                const parseSecs = (tStr) => {
+                    if (!tStr) return 0;
+                    const parts = tStr.split(':');
+                    if (parts.length !== 2) return 0;
+                    return (parseInt(parts[0]) || 0) * 60 + (parseFloat(parts[1]) || 0);
+                };
+                return parseSecs(a.session_time) - parseSecs(b.session_time);
+            });
+
+            document.getElementById('incidentCount').textContent = `${cachedIncidents.length} incident(s)`;
+            const tbody = document.getElementById('incidentsBody');
+
+            if (cachedIncidents.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:2rem; color:var(--text-muted);">No incidents in this session. Click "+ Add Manual Incident" above to add one.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = cachedIncidents.map(inc => `
+                <tr id="row-${inc.id}">
+                    <td><input type="text" id="time-${inc.id}" value="${escapeAttr(inc.session_time)}"></td>
+                    <td>
+                        <input type="number" id="car1-${inc.id}" placeholder="Car #" value="${inc.car_number ?? ''}" style="margin-bottom:4px;">
+                        <input type="text" id="drv1-${inc.id}" placeholder="Driver Name" value="${escapeAttr(inc.driver_name)}">
+                    </td>
+                    <td>
+                    <div class="swap-divider">
+                        <button type="button" onclick="swapCars('${inc.id}')" class="swap-btn" title="Swap Primary &amp; Secondary Car &amp; Driver">&#11136;</button>
+                    </div>
+                    </td>
+                    <td>
+                        <input type="number" id="car2-${inc.id}" placeholder="Car # (opt)" value="${inc.secondary_car_number ?? ''}" style="margin-bottom:4px;">
+                        <input type="text" id="drv2-${inc.id}" placeholder="Driver 2 (opt)" value="${escapeAttr(inc.secondary_driver_name)}">
+                    </td>
+                    <td><textarea id="reason-${inc.id}" rows="3">${escapeHtml(inc.reason)}</textarea></td>
+                    <td><select id="penalty-${inc.id}">
+                            <option value="${escapeAttr(inc.penalty)}">${escapeHtml(inc.penalty)}</option>
+                            <option value="No Further Action">No Further Action</option>
+                            <option value="5 Seconds">5 Seconds</option>
+                            <option value="10 Seconds">10 Seconds</option>
+                            <option value="15 Seconds">15 Seconds</option>
+                            <option value="20 Seconds">20 Seconds</option>
+                            <option value="25 Seconds">25 Seconds</option>
+                            <option value="30 Seconds">30 Seconds</option>
+                            <option value="35 Seconds">35 Seconds</option>
+                            <option value="40 Seconds">40 Seconds</option>
+                            <option value="45 Seconds">45 Seconds</option>
+                            <option value="50 Seconds">50 Seconds</option>
+                            <option value="55 Seconds">55 Seconds</option>
+                            <option value="60 Seconds">60 Seconds</option>
+                            <option value="70 Seconds">70 Seconds</option>
+                            <option value="80 Seconds">80 Seconds</option>
+                            <option value="Disqualified">Disqualified</option>
+                            <option value="Under Investigation">Under Investigation</option>
+                    </select></td>
+                    <td><textarea id="notes-${inc.id}" rows="4">${escapeHtml(inc.steward_notes)}</textarea></td>
+                    <td>
+                        <select id="status-${inc.id}">
+                            <option value="Pending Review" ${inc.status === 'Pending Review' ? 'selected' : ''}>Pending Review</option>
+                            <option value="Racing Incident" ${inc.status === 'Racing Incident' ? 'selected' : ''}>Racing Incident</option>
+                            <option value="Penalty Applied" ${inc.status === 'Penalty Applied' ? 'selected' : ''}>Penalty Applied</option>
+                            <option value="No Further Action" ${inc.status === 'No Further Action' ? 'selected' : ''}>No Further Action</option>
+                            <option value="Cleared" ${inc.status === 'Cleared' ? 'selected' : ''}>Cleared</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button onclick="saveIncident('${inc.id}')" class="btn-save" style="width:100%; margin-bottom:4px; justify-content:center;">Save</button>
+                        <button onclick="deleteIncident('${inc.id}')" class="btn-delete" style="width:100%; justify-content:center;">Delete</button>
+                    </td>
+                </tr>          
+            `).join('');
+        }
+
+        async function saveIncident(id) {
+            const payload = {
+                lap: parseInt(document.getElementById(`lap-${id}`).value) || null,
+                session_time: document.getElementById(`time-${id}`).value.trim(),
+                car_number: parseInt(document.getElementById(`car1-${id}`).value) || null,
+                driver_name: document.getElementById(`drv1-${id}`).value.trim(),
+                secondary_car_number: parseInt(document.getElementById(`car2-${id}`).value) || null,
+                secondary_driver_name: document.getElementById(`drv2-${id}`).value.trim(),
+                reason: document.getElementById(`reason-${id}`).value.trim(),
+                penalty: document.getElementById(`penalty-${id}`).value.trim(),
+                steward_notes: document.getElementById(`notes-${id}`).value.trim(),
+                status: document.getElementById(`status-${id}`).value
+            };
+
+            const { error } = await supabaseClient
+                .from('stewarding_incidents')
+                .update(payload)
+                .eq('id', id);
+
+            if (error) {
+                alert('Error saving: ' + error.message);
+            } else {
+                const row = document.getElementById(`row-${id}`);
+                //if (row) row.classList.remove('row-edited');
+                showToast('Incident updated!');
+                const idx = cachedIncidents.findIndex(i => i.id === id);
+                if (idx !== -1) cachedIncidents[idx] = { ...cachedIncidents[idx], ...payload };
+            }
+        }
+
+        async function addBlankIncident() {
+            if (!currentSessionId) return alert('Select a session first.');
+            const { error } = await supabaseClient
+                .from('stewarding_incidents')
+                .insert([{
+                    session_id: currentSessionId,
+                    lap: null,
+                    reason: 'Contact / Incident',
+                    penalty: 'No Further Action',
+                    status: 'Pending Review'
+                }])
+                .select()
+                .single();
+
+            if (error) alert(error.message);
+            else {
+                showToast('Added new incident row');
+                loadSessionIncidents(currentSessionId);
+            }
+        }
+
+        async function deleteIncident(id) {
+            if (!confirm('Delete this incident?')) return;
+            const { error } = await supabaseClient
+                .from('stewarding_incidents')
+                .delete()
+                .eq('id', id);
+
+            if (error) alert(error.message);
+            else {
+                document.getElementById(`row-${id}`)?.remove();
+                cachedIncidents = cachedIncidents.filter(i => i.id !== id);
+                showToast('Incident deleted');
+            }
+        }
+
+        async function deleteCurrentSession() {
+            if (!currentSessionId) return;
+            if (!confirm('Delete this entire session and ALL its incidents?')) return;
+
+            const { error } = await supabaseClient
+                .from('stewarding_sessions')
+                .delete()
+                .eq('id', currentSessionId);
+
+            if (error) alert(error.message);
+            else {
+                showToast('Session deleted');
+                currentSessionId = null;
+                closeSummary();
+                loadSessionsList();
+            }
+        }
+
+        function escapeAttr(str) {
+            if (!str) return '';
+            return String(str).replace(/"/g, '&quot;');
+        }
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+        }
+        
+        function showEdit() {
+        document.getElementById('editCard').classList.remove('hidden');
+        }
+        function closeEdit() {
+        document.getElementById('editCard').classList.add('hidden');
+        }
+        function showUpload() {
+        document.getElementById('uploadCard').classList.remove('hidden');
+        }
+        function closeUpload() {
+        document.getElementById('uploadCard').classList.add('hidden');
+        }
+        function showConfig() {
+        document.getElementById('configCard').classList.remove('hidden');
+        }
+        function closeConfig() {
+        document.getElementById('configCard').classList.add('hidden');
+        }
+
+        async function init() {
+        	  await loadConfig();
+            await loadCategories();
+            populateTrackDropdowns();
+            await loadSessionsList();
+            loadProfiles();
+        }
+        
+        function goToTop(event) {
+            event.preventDefault();
+            document.getElementById('pagetop').scrollIntoView({ behavior: 'smooth' });
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        
+        init();
+    </script>
+</body>
+</html>
