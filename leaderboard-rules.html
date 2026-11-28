@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Community racing leaderboard rules and regulations.">
-<title id="titleNameDisplay">Community Leaderboard Rules 22</title>
+<title>Scottish Legends - Leaderboard Rules</title>
     <!-- Supabase Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -251,9 +251,62 @@ footer span{color:var(--text-muted)}
             border-left: 3px solid var(--accent-primary);
             transform: translateY(-1px);
         }
+        .back-btn {
+            background: var(--bg-surface);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-light);
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        
+
+        .back-btn:hover {
+            background: var(--bg-surface-hover);
+            color: #fff;
+            border-color: var(--accent-primary);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px var(--accent-glow);
+        }
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            max-width: 950px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 20px 0 20px 0;
+            width:100%;
+        }
+
+        .footer-content {
+            max-width: 950px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
 </style>
 </head>
-<body id="top">
+<body id="pagetop">
 <div class="page">
   
   
@@ -435,16 +488,20 @@ footer span{color:var(--text-muted)}
     </main>
   </div>
 
-  <footer>
-    <span>Community Leaderboard Manager v1.0</span><br>
-    <a class="back-top" href="#top">↑ Back to top</a>
-  </footer>
+  <!-- Footer -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-copy">
+            <a href="#pagetop" onclick="goToTop(event)" class="back-btn" style="margin-bottom:0;">&#8593; Back to Top</a>
+        </div>
+    </div>
+</footer>
 </div>
 
 <script>
 			 const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
-    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-       
+       const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+        
     if (typeof window.supabaseInstance === 'undefined') {
         window.supabaseInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
@@ -544,6 +601,12 @@ let localTimezone = '';
         const g = (num >> 8) & 255;
         const b = num & 255;
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    
+    function goToTop(event) {
+        event.preventDefault();
+        document.getElementById('pagetop').scrollIntoView({ behavior: 'smooth' });
+        history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     
     loadConfig();
