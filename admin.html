@@ -545,7 +545,7 @@
         <button class="nav-btn" onclick="switchSection('section-schedule', this)">Calendars</button>
         <button class="nav-btn" onclick="switchSection('section-drivers', this)">Entry Lists</button>
         <button class="nav-btn" onclick="switchSection('section-upload', this)">Upload Race Results</button>
-        <button class="nav-btn"><a href="admin-incidents.html">Incident Reports</a></button>
+        <a class="nav-btn" href="admin-incidents.html">Incident Reports</a>
     </div>
     
     <!-- SECTION 0: SITE CONFIGURATION -->
@@ -580,12 +580,18 @@
             <input type="text" id="localtzInput" placeholder="e.g. GMT, UTC+1 etc..">
         </div>
         <br>
-      <h3>Hotlap Leaderboard</h3><label style="font-size:12px;">Powered by ACCR-Sync, Also stores hotlaps from uploaded championship results.</label><br>
+      <h3>Hotlaps & Reports</h3>
         <div class="form-group checkbox-inline">
 		    <label for="useAccr">Display Hotlap Leaderboard:</label>
 		    <input type="checkbox" id="useAccr"/>
 				</div>
+				<br>
+				<div class="form-group checkbox-inline">
+		    <label for="useReports">Display Incident Reports:</label>
+		    <input type="checkbox" id="useReports"/>
+				</div>
         <br>
+        
         <h3>Admin Password</h3>
         <div class="form-group">
             <label for="newAdminPasswordInput">New Admin Password (Leave blank to keep current):</label>
@@ -1073,7 +1079,6 @@
         const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
         const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
         
-        
 				const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
         
@@ -1309,6 +1314,7 @@
                     document.getElementById('twitchInput').value = data.twitch || '';
                     
                     document.getElementById('useAccr').checked = Boolean(data.accrsync);
+                    document.getElementById('useReports').checked = Boolean(data.showreports);
                     document.getElementById('useCalendar').checked = Boolean(data.showcalendar);
                 }
             } catch (err) {
@@ -1330,6 +1336,7 @@
             const twitchLink = document.getElementById('twitchInput').value.trim();
             
             const useAccrcheck = document.getElementById('useAccr').checked;
+            const useReportscheck = document.getElementById('useReports').checked;
             const useCalendarcheck = document.getElementById('useCalendar').checked;
             
          
@@ -1353,7 +1360,8 @@
                     instagram: instagramLink,
                     twitch: twitchLink,
                     accrsync: useAccrcheck,
-                    showcalendar: useCalendarcheck
+                    showcalendar: useCalendarcheck,
+                    showreports: useReportscheck
                 };
 
                 if (existingData && existingData.length > 0) {

@@ -22,7 +22,9 @@
             --accent-primary: #3182ce;
             --accent-glow: rgba(49, 130, 206, 0.25);
             --accent-gold: #f59e0b;
-            --accent-green: #10b981;
+            --accent-red: #a83232;
+            --accent-green: #25BA61;
+            --accent-passed: #101e20;
             --text-main: #f8fafc;
             --text-light: #cbd5e1;
             --text-muted: #8b9bb4;
@@ -652,12 +654,36 @@
             border-radius: 10px;
             transition: all 0.2s ease;
         }
-
         .race-card:hover {
             border-color: var(--border-strong);
             border-left-color: var(--accent-primary);
             background: var(--bg-surface-hover);
             transform: translateX(3px);
+        }
+        
+        .race-card-calendar {
+            display: grid;
+            grid-template-columns: 80px 1fr auto;
+            grid-template-areas:
+                "number main requirements"
+                "number sessions sessions";
+            gap: 0 22px;
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--accent-passed);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--border-strong);
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+        .race-card-calendar:hover {
+            border-color: var(--border-strong);
+            border-left-color: var(--accent-primary);
+            background: var(--bg-surface-hover);
+            transform: translateX(3px);
+        }
+        .passed-date {
+        	background: rgba(15, 19, 28, 0.85);
         }
 
         .race-number {
@@ -789,6 +815,23 @@
             font-weight: 700;
             letter-spacing: 1px;
             margin-right: 6px;
+        }
+        
+        .session-name-status {
+            color: var(--accent-green);
+            font-size: 12px;
+            font-weight:700;
+            letter-spacing: 1px;
+            margin-right: 6px;
+            margin-top:2px;
+        }
+        .session-name-status-passed {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight:700;
+            letter-spacing: 1px;
+            margin-right: 6px;
+            margin-top:2px;
         }
 
         .session strong {
@@ -933,8 +976,9 @@
         
         <!-- Quick Access Cards (Hotlaps & Stewarding) -->
         <div id="quicklinksGrid" class="quick-links-grid hidden">
-            <div id="hotlapsView" class="hidden">
-                <div id="hotlapFrontView" class="hidden">
+        	
+            <div id="hotlapsView" class="hidden"> <!-- This is the boolean DB control for home display -->
+                <div id="hotlapFrontView" class="hidden"> <!-- This is the control for section display -->
                     <div class="section-header">
                         <span class="section-title">Telemetry &amp; Time Attack</span>
                     </div>
@@ -950,7 +994,7 @@
                 </div>
             </div>
             
-            <div id="incidentsView">
+            <div id="incidentsView" class="hidden">
                 <div id="incidentFrontView">
                     <div class="section-header">
                         <span class="section-title">Race Control</span>
@@ -966,6 +1010,7 @@
                     </a>
                 </div>
             </div>
+            
         </div>
         
         <!-- Front Page Championship Schedules Section -->
@@ -1198,17 +1243,32 @@
                 const instagramLink = document.getElementById('instagramLink');
                 const twitchLink = document.getElementById('twitchLink');
                 
-                const hotlapsView = document.getElementById('hotlapsView');
+                const showCalendar = document.getElementById('showCalendar');
+                if (data.showcalendar === true) {
+                    if (showCalendar) showCalendar.classList.remove('hidden');  
+                }
                 
+                showh = 0;
+                const hotlapsView = document.getElementById('hotlapsView');
                 if (data.accrsync === true) {
                     if (hotlapsView) hotlapsView.classList.remove('hidden');
                     document.getElementById('hotlapFrontView').classList.remove('hidden');
+                    showh = 1;
+                    
                 }
                 
-                const showCalendar = document.getElementById('showCalendar');
-                if (data.showcalendar === true) {
-                    if (showCalendar) showCalendar.classList.remove('hidden');
+                showi = 0;
+                const incidentsView = document.getElementById('incidentsView');
+                if (data.showreports === true) {
+                    if (incidentsView) incidentsView.classList.remove('hidden');
+                    showi = 1;
                 }
+                
+                if(showi !== 1 && showh !== 1){
+                		document.getElementById('quicklinksGrid').classList.add('hidden');
+                	}else{
+                		document.getElementById('quicklinksGrid').classList.remove('hidden');
+                	}
                 
                 document.getElementById('showRules').classList.remove('hidden');
                                
@@ -1457,18 +1517,35 @@
                 ${champServerNameHolder}
                 ${champServerPassHolder}
                 <div style="display:flex; flex-direction:column; gap:10px;">`;
-
+                
+               
                 rows.forEach(row => {
-                    const trackFriendly = getTrackName(row.trackname) || row.trackname;
-                    const formattedRaceDate = row.racedate ? row.racedate.substring(0, 10).split('-').reverse().join('/') : 'TBD';
-                    const formattedRaceTime = row.racedate ? row.racedate.substring(11, 16) : '';
-                    
-                    let checkpractice = row.practicetimelength > 0 ? 
-                        `<div class="session"><span class="session-name">PRACTICE:</span><strong>${row.practicetimelength}</strong><span class="session-unit">MIN</span></div>` : 
-                        `<div class="session"><span class="session-name">PRACTICE:</span><strong>--</strong><span class="session-unit">MIN</span></div>`;
+						    const trackFriendly = getTrackName(row.trackname) || row.trackname;
 
-                    tableHTML += `
-                       <div class="race-card">
+						    const formattedRaceDate = row.racedate
+						        ? row.racedate.substring(0, 10).split('-').reverse().join('/')
+						        : 'TBD';
+
+						    const formattedRaceTime = row.racedate
+						        ? row.racedate.substring(11, 16)
+						        : '';
+
+						    // Check if race date/time has passed 
+						    const racePassed = row.racedate
+						        ? new Date(row.racedate) < new Date()
+						        : false;
+								
+								// ${eventStatus} ${raceCardClass}
+						    const eventStatus = racePassed ? '( Complete )' : '( Upcoming )';
+						    const raceCardClass = racePassed ? 'session-name-status-passed' : 'session-name-status';
+
+						    let checkpractice = row.practicetimelength > 0 ?
+						        `<div class="session"><span class="session-name">PRACTICE:</span><strong>${row.practicetimelength}</strong><span class="session-unit">MIN</span></div>` :
+						        `<div class="session"><span class="session-name">PRACTICE:</span><strong>--</strong><span class="session-unit">MIN</span></div>`;
+
+						    tableHTML += `
+						        <div class="race-card">
+						        
                             <div class="race-number">
                                 <span class="race-number-label">RACE</span>
                                 <span class="race-number-value">${row.raceid ?? '—'}</span>
@@ -1477,6 +1554,7 @@
                                 <div class="race-track">
                                     <span class="race-label">CIRCUIT</span>
                                     <span class="track-name">${escapeHtml(trackFriendly)}</span>
+                                    <span class="race-label"><span class="${raceCardClass}">${eventStatus}</span></span>
                                 </div>
                                 <div class="race-date">
                                     <span class="race-label">SCHEDULED TIME</span>
@@ -1526,7 +1604,6 @@
         document.getElementById('hotlapFrontView').classList.remove('hidden');
         document.getElementById('incidentFrontView').classList.remove('hidden');
         document.getElementById('showRules').classList.remove('hidden');
-        document.getElementById('quicklinksGrid').classList.remove('hidden');
     }
 
     function selectLeague(league) {
@@ -1536,7 +1613,6 @@
         document.getElementById('hotlapFrontView').classList.add('hidden');
         document.getElementById('incidentFrontView').classList.add('hidden');
         document.getElementById('showRules').classList.add('hidden');
-        document.getElementById('quicklinksGrid').classList.add('hidden');
         
         const container = document.getElementById('championshipsList');
         container.innerHTML = '';
