@@ -206,6 +206,15 @@
             border: 1px solid var(--border-subtle);
             box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
         }
+        
+        .svgBorder {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+        }
 
         /* =========================================
            BREADCRUMBS & ACTION BUTTONS
@@ -960,8 +969,34 @@
     	
         <!-- Header -->
         <header id="pagetop">
+        	
             <div id="imageLogoContainer" class="hidden" style="width: 100%; margin: 0 auto;">
-                <a href="./"><img id="logourlink" width="100%" src="logo.png" alt="Community Logo" class="racing-logo" /></a>
+            	       <a href="./" class="svgBorder">
+									  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 200" width="100%" height="100%">
+									  <defs>
+									    <clipPath id="bounds2">
+									      <rect width="950" height="200" rx="14" />
+									    </clipPath>
+									  </defs>
+									  <g clip-path="url(#bounds2)">
+									    <rect x="48" y="24" width="854" height="1" fill="#1e293b" />
+									    <rect x="48" y="175" width="854" height="1" fill="#1e293b" />
+									    <rect x="415" y="23.5" width="120" height="2" fill="#005EB8" />
+									    <rect x="415" y="174.5" width="120" height="2" fill="#005EB8" />
+									    <g transform="translate(475, 102)" text-anchor="middle"> 
+									      <text x="0" y="-44" font-family="&#39;Segoe UI&#39;, Arial, sans-serif" font-weight="700" font-size="11.5" letter-spacing="6" fill="#94a3b8">THE</text>
+									      <text x="0" y="6" font-family="&#39;Arial Black&#39;, &#39;Segoe UI&#39;, Impact, sans-serif" font-weight="900" font-size="48" letter-spacing="4" fill="#ffffff">SCOTTISH <tspan fill="#1d74c8">LEGENDS</tspan></text>
+									      <g transform="translate(0, 36)">
+									        <rect x="-15" y="-10" width="30" height="18" rx="2" fill="#005EB8" />
+									        <line x1="-13" y1="-8" x2="13" y2="6" stroke="#ffffff" stroke-width="2.5" />
+									        <line x1="13" y1="-8" x2="-13" y2="6" stroke="#ffffff" stroke-width="2.5" />
+									        <text x="-30" y="3" text-anchor="end" font-family="&#39;Segoe UI&#39;, Arial, sans-serif" font-weight="600" font-size="11.5" letter-spacing="4" fill="#cbd5e1">SIM RACING</text>
+									        <text x="30" y="3" text-anchor="start" font-family="&#39;Segoe UI&#39;, Arial, sans-serif" font-weight="600" font-size="11.5" letter-spacing="4" fill="#cbd5e1">COMMUNITY</text>
+									      </g>
+									    </g>  
+									  </g>
+									</svg>
+									</a>
             </div>
 
             <div id="textLogoContainer" class="hidden" style="width: 100%;">
