@@ -2198,9 +2198,26 @@
             tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No schedule entries found for this championship.</td></tr>`;
         } else {
             filteredSchedule.forEach(row => {
+      
+
                 const trackFriendly = getTrackName(row.trackname) || row.trackname;
-                const formattedDate = row.racedate ? row.racedate.substring(0, 10).split('-').reverse().join('/') : 'TBD';
-                const formattedRaceTime = row.racedate ? row.racedate.substring(11, 16) : '';
+
+						    const formattedRaceDate = row.racedate
+						        ? row.racedate.substring(0, 10).split('-').reverse().join('/')
+						        : 'TBD';
+
+						    const formattedRaceTime = row.racedate
+						        ? row.racedate.substring(11, 16)
+						        : '';
+
+						    // Check if race date/time has passed 
+						    const racePassed = row.racedate
+						        ? new Date(row.racedate) < new Date()
+						        : false;
+								
+								// ${eventStatus} ${raceCardClass}
+						    const eventStatus = racePassed ? '( Complete )' : '( Upcoming )';
+						    const raceCardClass = racePassed ? 'session-name-status-passed' : 'session-name-status';
                 
                 let checkpractice = row.practicetimelength > 0 ? 
                     `<div class="session"><span class="session-name">PRACTICE:</span><strong>${row.practicetimelength}</strong><span class="session-unit">MIN</span></div>` : 
@@ -2217,10 +2234,11 @@
                                 <div class="race-track">
                                     <span class="race-label">CIRCUIT</span>
                                     <span class="track-name">${escapeHtml(trackFriendly)}</span>
+                                    <span class="race-label"><span class="${raceCardClass}">${eventStatus}</span></span>
                                 </div>
                                 <div class="race-date">
                                     <span class="race-label">SCHEDULED TIME</span>
-                                    <span class="date-name">${escapeHtml(formattedDate)}</span>
+                                    <span class="date-name">${escapeHtml(formattedRaceDate)}</span>
                                     <span class="local-tz-display"><span>${escapeHtml(formattedRaceTime)}</span> ${escapeHtml(localTimezone)}</span>
                                 </div>
                             </div>
