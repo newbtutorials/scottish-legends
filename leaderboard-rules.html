@@ -393,8 +393,8 @@ footer span{color:var(--text-muted)}
             flex-wrap: wrap;
             font-size: 0.78rem;
             color: var(--text-muted);
-            margin: 0 0 12px 0;
-            padding: 9px 16px;
+            margin: 0px 0px 22px 0px;
+            padding: 9px 16px 9px 16px;
             background: var(--bg-surface);
             backdrop-filter: blur(10px);
             border: 1px solid var(--border-subtle);
@@ -407,6 +407,7 @@ footer span{color:var(--text-muted)}
             color: var(--text-light);
             transition: color 0.2s;
             font-weight: 600;
+            font-family: var(--font-sans);
         }
 
         .breadcrumb-item:hover {
@@ -441,6 +442,37 @@ footer span{color:var(--text-muted)}
             height: 38px;
             opacity: 0.8;
             align-items: center;
+        }
+        /* =========================================
+           SECTION HEADERS
+        ========================================= */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0px 0px 16px 0px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            position: relative;
+        }
+
+        .section-header::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 72px;
+            height: 2px;
+            background: var(--accent-primary);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-main);
+            font-weight: 700;
         }
 </style>
 </head>
@@ -658,6 +690,8 @@ footer span{color:var(--text-muted)}
             <span class="breadcrumb-separator">/</span>
             <span class="breadcrumb-item active">Leaderboard Rules</span>
         </div>
+
+        <div class="section-header"><span class="section-title">Scottish Legends - Leaderboard Rules</span></div>
 
 
   <div class="layout">
