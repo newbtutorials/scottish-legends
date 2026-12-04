@@ -1130,16 +1130,24 @@
                 .join(' / ');
         }
 
-        function formatPenaltyFromCsvSeconds(rawSeconds, numericSeconds) {
+         function formatPenaltyFromCsvSeconds(rawSeconds, numericSeconds) {
             if (Number.isFinite(numericSeconds)) {
-                if (numericSeconds === 0) return 'No Further Action';
+                if (numericSeconds === 0) return 'Racing Incident';
                 if (numericSeconds === 1000) return 'Disqualified';
                 if (numericSeconds === 2000) return 'Under Investigation';
                 return `${numericSeconds} Seconds`;
             }
 
             const trimmed = String(rawSeconds || '').trim();
-            return trimmed || 'No Further Action';
+            return trimmed || 'Racing Incident';
+        }
+
+        function getStatusFromCsvSeconds(numericSeconds) {
+            if (!Number.isFinite(numericSeconds)) return 'Pending Review';
+            if (numericSeconds === 0) return 'Racing Incident';
+            if (numericSeconds === 2000) return 'Pending Review';
+            if (numericSeconds === 1000 || numericSeconds > 0) return 'Penalty Applied';
+            return 'Pending Review';
         }
 
         function extractDateFromFilenameOrFile(file) {
@@ -1202,8 +1210,9 @@
                     return '';
                 };
 
-                let skippedZeroCount = 0;
+                let skippedBlankSecondsCount = 0;
                 let skippedBlankPerpCount = 0;
+                let zeroSecondsCount = 0;
                 const incidentDrafts = [];
 
                 for (let r = 1; r < parsedRows.length; r++) {
@@ -1218,16 +1227,19 @@
                     }
 
                     const rawSecondsStr = String(getCol(row, 'seconds') || '').trim();
-                    const numericSeconds = rawSecondsStr !== '' ? Number(rawSecondsStr) : NaN;
-
-                    // Ignore rows where seconds = 0 (or blank seconds)
-                    if (rawSecondsStr === '' || (Number.isFinite(numericSeconds) && numericSeconds === 0)) {
-                        skippedZeroCount++;
+                    if (rawSecondsStr === '') {
+                        skippedBlankSecondsCount++;
                         continue;
+                    }
+
+                    const numericSeconds = Number(rawSecondsStr);
+                    if (Number.isFinite(numericSeconds) && numericSeconds === 0) {
+                        zeroSecondsCount++;
                     }
 
                     const carNumber = parseIntOrNull(getCol(row, 'car'));
                     const penaltyValue = formatPenaltyFromCsvSeconds(rawSecondsStr, numericSeconds);
+                    const statusValue = getStatusFromCsvSeconds(numericSeconds);
                     const stewardNotes = String(getCol(row, 'description') || '').trim();
                     const sessionTime = String(getCol(row, 'time') || '').trim();
                     const secondaryCarNumber = parseIntOrNull(getCol(row, 'victim_car'));
@@ -1244,12 +1256,12 @@
                         reason: offenceReason || (secondaryCarNumber ? `Contact / Incident with Car #${secondaryCarNumber}` : 'Single car incident / off-track'),
                         penalty: penaltyValue,
                         steward_notes: stewardNotes,
-                        status: Number.isFinite(numericSeconds) && numericSeconds > 0 ? 'Penalty Applied' : 'Pending Review'
-                    });
+                        status: statusValue
+                   });
                 }
 
                 if (incidentDrafts.length === 0) {
-                    return alert(`No valid incident rows to import (${skippedZeroCount} with 0s skipped, ${skippedBlankPerpCount} with blank Driver_Perpetrator skipped).`);
+                    return alert(`No valid incident rows to import (${skippedBlankSecondsCount} with blank seconds skipped, ${skippedBlankPerpCount} with blank Driver_Perpetrator skipped).`);
                 }
 
                 const { data: sessionData, error: sessionErr } = await supabaseClient
@@ -1277,7 +1289,7 @@
 
                 if (incErr) throw incErr;
 
-                showToast(`Imported ${recordsToInsert.length} incident(s) (${skippedZeroCount} 0s, ${skippedBlankPerpCount} blank perpetrator skipped)`);
+                showToast(`Imported ${recordsToInsert.length} incident(s) (${zeroSecondsCount} at 0s stored as NFA; ${skippedBlankSecondsCount} blank seconds, ${skippedBlankPerpCount} blank perpetrator skipped)`);
                 fileInput.value = '';
                 document.getElementById('filterCategorySelect').value = 'ALL';
                 await loadSessionsList(sessionData.id);
@@ -1289,7 +1301,7 @@
 
         // --- PENALTY CONVERSION & SUMMARY AGGREGATION ---
         const PENALTY_VALUE_MAP = {
-            'no further action': 0,
+            'Racing Incident': 0,
             '5 seconds': 5,
             '10 seconds': 10,
             '15 seconds': 15,
