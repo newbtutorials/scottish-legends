@@ -524,10 +524,6 @@
 			</a><br>
 	  </div>
     
-    
-    
- 
-  
     <!-- NAVIGATION HEADER -->
     <div class="nav-header">
         <button class="nav-btn active" onclick="switchSection('section-config', this)">Configuration</button>
@@ -1019,7 +1015,6 @@
 
         <br>
         
-        
         <!-- Registered Drivers Table with Search & Pagination -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <h4 style="margin: 0; border: none;">Drivers & Entry-List Assignments (Auto-Saves on Change)</h4>
@@ -1027,8 +1022,6 @@
                 <input type="text" id="driverSearchInput" placeholder="Search by name, Steam ID, or entry list..." oninput="onDriverSearchInput()" style="padding: 6px 10px; font-size: 13px;">
             </div>
         </div>
-        
-        
 
         <table>
             <thead>
@@ -1050,11 +1043,6 @@
             <span id="driverPageIndicator">Page 1 of 1</span>
             <button class="btn-secondary btn-sm" id="nextPageBtn" onclick="changeDriverPage(1)">Next</button>
         </div>
-        <!-- <br>
-        <div class="footer-content">
-        <button class="btn-danger btn-sm" onclick="pruneDriversWithoutChampionships()">Prune Drivers Without Championships</button>
-        
-      </div> -->
     </div>
     
     <!-- Footer -->
@@ -1067,12 +1055,9 @@
     </footer>
 
     <script>
-    	
         const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
         const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-        
-				const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
         // check for logged in session if not kick to login.html
         async function verifyAuth() {
@@ -1082,8 +1067,6 @@
             }
         }
         verifyAuth();
-        
-        
         
         const CAR_MODELS = {
             '0': 'Porsche 991 GT3 R', '1': 'Mercedes-AMG GT3 (2015)', '2': 'Ferrari 488 GT3', '3': 'Audi R8 LMS', '4': 'Lamborghini Huracán GT3',
@@ -1117,8 +1100,6 @@
             'silverstone': 'Silverstone', 'snetterton': 'Snetterton', 'spa': 'Spa-Francorchamps',
             'suzuka': 'Suzuka', 'valencia': 'Valencia', 'watkins_glen': 'Watkins Glen', 'zandvoort': 'Zandvoort', 'zolder': 'Zolder', 'imola': 'Imola'
         };
-        
-     
 
         let leaguesMap = {};
         let champsMap = {};
@@ -1134,7 +1115,6 @@
         const driversPerPage = 20;
         let driverSearchQuery = '';
 
-        
         // Logout functionality
         document.getElementById('logout-btn').addEventListener('click', async () => {
             await supabaseClient.auth.signOut();
@@ -1206,39 +1186,27 @@
             loadProfiles();
         }
         
-        
         // prune drivers
         window.pruneDriversWithoutChampionships = async function() {
-            //if (!confirm('Are you sure you want to prune all drivers who have no assigned championships?')) return;
-
             try {
-                // Query drivers with empty championship arrays or null
                 const { data: unassignedDrivers, error: fetchErr } = await supabaseClient
                     .from('driverlist')
                     .select('driversid, championshipids');
 
                 if (fetchErr) throw fetchErr;
 
-                // Filter drivers where championshipids is null, empty array [], or length is 0
                 const driversToPrune = (unassignedDrivers || []).filter(driver => {
                     return !driver.championshipids || 
                            (Array.isArray(driver.championshipids) && driver.championshipids.length === 0);
                 });
 
-                //if (driversToPrune.length === 0) {
-                 //   alert('No drivers found with empty championship IDs to prune.');
-                 //   return;
-               // }
-
                 const driverIdsToDelete = driversToPrune.map(d => d.driversid);
 
-                // Delete associated champresults first to maintain data integrity
                 await supabaseClient
                     .from('champresults')
                     .delete()
                     .in('driversid', driverIdsToDelete);
 
-                // Delete drivers from driverlist
                 const { error: deleteErr } = await supabaseClient
                     .from('driverlist')
                     .delete()
@@ -1246,7 +1214,6 @@
 
                 if (deleteErr) throw deleteErr;
 
-                //alert(`Successfully pruned ${driverIdsToDelete.length} driver(s).`);
                 await refreshAllData();
             } catch (err) {
                 console.error('Error pruning drivers:', err);
@@ -1295,16 +1262,11 @@
                 }
 
                 if (data) {
-                    
                     document.getElementById('localtzInput').value = data.local_tz || '';
-                   
-                    
-                    
                     document.getElementById('discordInput').value = data.discord || '';
                     document.getElementById('youtubeInput').value = data.youtube || '';
                     document.getElementById('instagramInput').value = data.instagram || '';
                     document.getElementById('twitchInput').value = data.twitch || '';
-                    
                     document.getElementById('useAccr').checked = Boolean(data.accrsync);
                     document.getElementById('useReports').checked = Boolean(data.showreports);
                     document.getElementById('useCalendar').checked = Boolean(data.showcalendar);
@@ -1315,23 +1277,17 @@
         }
 
         document.getElementById('saveConfigBtn').addEventListener('click', async () => {
-            
             const tzlocal = document.getElementById('localtzInput').value.trim();
-            
             const newAdminPassword = document.getElementById('newAdminPasswordInput').value.trim();
             const confirmnewAdminPassword = document.getElementById('confirmnewAdminPasswordInput').value.trim();
             const statusDiv = document.getElementById('configStatus');
-            
             const discordLink = document.getElementById('discordInput').value.trim();
             const youtubeLink = document.getElementById('youtubeInput').value.trim();
             const instagramLink = document.getElementById('instagramInput').value.trim();
             const twitchLink = document.getElementById('twitchInput').value.trim();
-            
             const useAccrcheck = document.getElementById('useAccr').checked;
             const useReportscheck = document.getElementById('useReports').checked;
             const useCalendarcheck = document.getElementById('useCalendar').checked;
-            
-         
 
             statusDiv.style.color = '#e2e8f0';
             statusDiv.innerText = 'Saving configuration...';
@@ -1372,55 +1328,32 @@
 
                 if (error) throw error;
 
-                // If a new password was provided, update the password
-								if (newAdminPassword) {
+                if (newAdminPassword) {
+                    const passwordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*()_\-+={}[\]:;"'<>,.?/\\|`~]).{8,}$/;
 
-								    // Password requirements:
-								    // Minimum 8 characters
-								    // At least one uppercase letter
-								    // At least one lowercase letter
-								    // At least one number
-								    // At least one special character
-								    const passwordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*()_\-+={}[\]:;"'<>,.?/\\|`~]).{8,}$/;
-
-								    if (!passwordRegex.test(newAdminPassword)) {
-								    	
-								    	document.getElementById('newAdminPasswordInput').value = '';
-								        document.getElementById('confirmnewAdminPasswordInput').value = '';
-
-								        //document.getElementById('passmatcherror').classList.remove('hidden');
-								        //document.getElementById('passmatcherror').innerText =
-								        //    'Password not Saved! - Password does not meet the security requirements.';
-								         
-								        document.getElementById('patternmatchinfo').classList.add('hidden');  
-												document.getElementById('patternmismatch').classList.remove('hidden');
-								        document.getElementById('patternmismatch').innerText = 'Password not saved! ';
-								        document.getElementById('patternmismatch').innerText += ' Minimum 8 characters - Must contain uppercase, lowercase, a number and a special character!';
-
-								    } else if (newAdminPassword === confirmnewAdminPassword) {
-
-								        document.getElementById('passmatcherror').classList.add('hidden');
-
-								        const { error: pwdError } = await supabaseClient.auth.updateUser({
-								            password: newAdminPassword
-								        });
-
-								        if (pwdError) throw pwdError;
-
-								        document.getElementById('newAdminPasswordInput').value = '';
-								        document.getElementById('confirmnewAdminPasswordInput').value = '';
-
-								    } else {
-
-								        document.getElementById('passmatcherror').classList.remove('hidden');
-								        document.getElementById('passmatcherror').innerText =
-								            'Password not Saved! - Passwords Do Not Match! - Please try again.';
-
-								        document.getElementById('patternmismatch').innerText =
-								            'Minimum 8 characters - Must contain uppercase, lowercase, a number and a special character.';
-
-								    }
-								}
+                    if (!passwordRegex.test(newAdminPassword)) {
+                        document.getElementById('newAdminPasswordInput').value = '';
+                        document.getElementById('confirmnewAdminPasswordInput').value = '';
+                        document.getElementById('patternmatchinfo').classList.add('hidden');  
+                        document.getElementById('patternmismatch').classList.remove('hidden');
+                        document.getElementById('patternmismatch').innerText = 'Password not saved! ';
+                        document.getElementById('patternmismatch').innerText += ' Minimum 8 characters - Must contain uppercase, lowercase, a number and a special character!';
+                    } else if (newAdminPassword === confirmnewAdminPassword) {
+                        document.getElementById('passmatcherror').classList.add('hidden');
+                        const { error: pwdError } = await supabaseClient.auth.updateUser({
+                            password: newAdminPassword
+                        });
+                        if (pwdError) throw pwdError;
+                        document.getElementById('newAdminPasswordInput').value = '';
+                        document.getElementById('confirmnewAdminPasswordInput').value = '';
+                    } else {
+                        document.getElementById('passmatcherror').classList.remove('hidden');
+                        document.getElementById('passmatcherror').innerText =
+                            'Password not Saved! - Passwords Do Not Match! - Please try again.';
+                        document.getElementById('patternmismatch').innerText =
+                            'Minimum 8 characters - Must contain uppercase, lowercase, a number and a special character.';
+                    }
+                }
 
                 statusDiv.style.color = '#68d391';
                 statusDiv.innerText = 'Configuration saved successfully!';
@@ -1601,7 +1534,6 @@
                 if (leagueErr) throw leagueErr;
 
                 alert('League and all associated records deleted successfully!');
-                // hello
                 pruneDriversWithoutChampionships();
                 refreshAllData();
             } catch (err) {
@@ -1759,7 +1691,6 @@
             const newSeasonComplete = document.getElementById('seasonComplete').checked;
             const newEntryListId = document.getElementById('editChampionshipEntryListSelect').value;
             const newshowSchedule = document.getElementById('showSchedule').checked;
-            
             const newserverName = document.getElementById('editChampionshipServerInput').value.trim();
             const newserverPass = document.getElementById('editChampionshipPassInput').value.trim();
 
@@ -1971,11 +1902,10 @@
             document.getElementById('editschedPracticeInput').value = practicetimelength;
             
             if (racedate && racedate !== 'null' && racedate !== 'undefined') {
-						    // Truncate any ISO formatting down to "YYYY-MM-DDTHH:mm"
-						    document.getElementById('editSchedDateInput').value = racedate.slice(0, 16);
-						} else {
-						    document.getElementById('editSchedDateInput').value = '';
-						}
+                document.getElementById('editSchedDateInput').value = racedate.slice(0, 16);
+            } else {
+                document.getElementById('editSchedDateInput').value = '';
+            }
 
             document.getElementById('scheduleEditBox').style.display = 'block';
             window.scrollTo({ top: document.getElementById('scheduleEditBox').offsetTop - 50, behavior: 'smooth' });
@@ -2103,7 +2033,6 @@
 		        return;
 		    }
 				
-				// get next round number
 		    try {
 		        const { data, error } = await supabaseClient
 		            .from('champresults')
@@ -2123,14 +2052,12 @@
 		        console.error('Error getting next Round ID:', err);
 		        roundInput.value = '';
 		    }
-		    
-		    
 		}
 
         // ==========================================
         // 3. UPLOAD JSON RACE RESULTS LOGIC
         // ==========================================
-       document.getElementById('uploadBtn').addEventListener('click', async () => {
+        document.getElementById('uploadBtn').addEventListener('click', async () => {
             const championshipSelect = document.getElementById('championshipSelect').value;
             const raceInput = document.getElementById('raceInput').value.trim();
             const pointsSystem = document.getElementById('pointsSystemSelect').value;
@@ -2175,28 +2102,38 @@
                         throw new Error(`Results already exist for "${sessionName}". Upload cancelled.`);
                     }
                     
-                    // Identify drivers who appear more than once in the JSON
-                    const playerIdCounts = {};
+                    // Count only entries that actually ran (ignore unused 0-lap / 2147483647 placeholder slots)
+                    const activeEntryCountsByPlayer = {};
                     leaderBoardLines.forEach(line => {
                         const playerId =
                             line.car?.drivers?.[0]?.playerId ||
                             line.currentDriver?.playerId;
 
-                        if (playerId) {
-                            playerIdCounts[playerId] = (playerIdCounts[playerId] || 0) + 1;
+                        const totalTime = Number(line.timing?.totalTime ?? 2147483647);
+                        const lapCount = Number(line.timing?.lapCount ?? 0);
+                        const hasRan = lapCount > 0 || totalTime < 2147483647;
+
+                        if (playerId && hasRan) {
+                            activeEntryCountsByPlayer[playerId] = (activeEntryCountsByPlayer[playerId] || 0) + 1;
                         }
                     });
 
-                    // Exclude entries belonging to drivers who appear more than once
-                    const duplicatePlayerIds = new Set(
-                        Object.entries(playerIdCounts)
-                            .filter(([playerId, count]) => count > 1)
+                    // Reject drivers with more than 1 active/ran entry (e.g. rejoined on a second active car)
+                    const multiRunPlayerIds = new Set(
+                        Object.entries(activeEntryCountsByPlayer)
+                            .filter(([, count]) => count > 1)
                             .map(([playerId]) => playerId)
                     );
 
                     const filteredLeaderboardLines = leaderBoardLines.filter(line => {
                         const playerId = line.car?.drivers?.[0]?.playerId || line.currentDriver?.playerId;
-                        return !playerId || !duplicatePlayerIds.has(playerId);
+                        const totalTime = Number(line.timing?.totalTime ?? 2147483647);
+                        const lapCount = Number(line.timing?.lapCount ?? 0);
+                        const hasRan = lapCount > 0 || totalTime < 2147483647;
+
+                        if (!playerId) return hasRan;
+                        if (multiRunPlayerIds.has(playerId)) return false;
+                        return hasRan;
                     });
 
                     const winnerTotalTime = filteredLeaderboardLines[0]?.timing?.totalTime || 0;
@@ -2325,43 +2262,39 @@
                         }
 
                         if (existingDrivers && existingDrivers.length > 0) {
-    const existingRecord = existingDrivers[0];
-    
-    // Ensure champIds is a clean array of integers
-    let champIds = (existingRecord.championshipids || []).map(id => parseInt(id, 10));
-    
-    // Check if the current championship ID is already present (as number or string)
-    if (!champIds.includes(currentChampIdInt)) {
-        champIds.push(currentChampIdInt);
-    }
+                            const existingRecord = existingDrivers[0];
+                            let champIds = (existingRecord.championshipids || []).map(id => parseInt(id, 10));
+                            if (!champIds.includes(currentChampIdInt)) {
+                                champIds.push(currentChampIdInt);
+                            }
 
-    let listIds = (existingRecord.listids || []).map(id => parseInt(id, 10));
-    if (uploadListIdInt !== null && !listIds.includes(uploadListIdInt)) {
-        listIds.push(uploadListIdInt);
-    }
+                            let listIds = (existingRecord.listids || []).map(id => parseInt(id, 10));
+                            if (uploadListIdInt !== null && !listIds.includes(uploadListIdInt)) {
+                                listIds.push(uploadListIdInt);
+                            }
 
-    await supabaseClient
-        .from('driverlist')
-        .update({
-            driver_name: driverName,
-            nationality: nationality,
-            championshipids: champIds, // Send the updated integer array
-            listids: listIds
-        })
-        .eq('driversid', driverId);
-} else {
-    let initialListIds = uploadListIdInt !== null ? [uploadListIdInt] : [];
+                            await supabaseClient
+                                .from('driverlist')
+                                .update({
+                                    driver_name: driverName,
+                                    nationality: nationality,
+                                    championshipids: champIds,
+                                    listids: listIds
+                                })
+                                .eq('driversid', driverId);
+                        } else {
+                            let initialListIds = uploadListIdInt !== null ? [uploadListIdInt] : [];
 
-    await supabaseClient
-        .from('driverlist')
-        .insert([{
-            driver_name: driverName,
-            nationality: nationality,
-            driversid: driverId,
-            championshipids: [currentChampIdInt], // Initialize as an array with the integer
-            listids: initialListIds
-        }]);
-}
+                            await supabaseClient
+                                .from('driverlist')
+                                .insert([{
+                                    driver_name: driverName,
+                                    nationality: nationality,
+                                    driversid: driverId,
+                                    championshipids: [currentChampIdInt],
+                                    listids: initialListIds
+                                }]);
+                        }
                     }
 
                     statusDiv.style.color = '#68d391';
