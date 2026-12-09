@@ -322,8 +322,8 @@
 
 <script>
     const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
-        const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-
+    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+    
     if (typeof window.supabaseInstance === 'undefined') {
         window.supabaseInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
@@ -337,11 +337,7 @@
         }
     checkSession();
 
-    // Logout
-        document.getElementById('logout-btn').addEventListener('click', async () => {
-            await supabaseClient.auth.signOut();
-            window.location.href = './';
-    });
+  
 
     function hexToRgba(hex, alpha) {
         let cleanHex = hex.replace('#', '');
