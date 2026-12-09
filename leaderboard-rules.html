@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Community racing leaderboard rules and regulations.">
 <title>Scottish Legends - Leaderboard Rules</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
    <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --bg-body:#0d0e12; --bg-card:#16181f; --bg-card-hover:#1f222b;
+  --bg-body:#080a0f; --bg-card:#16181f; --bg-card-hover:#1f222b;
   --border-subtle:rgba(255,255,255,.08); --border-hover:rgba(255,255,255,.2);
   --accent-primary:#3182ce; --accent-gold:#f59e0b;
   --text-main:#f1f5f9; --text-muted:#94a3b8; --text-light:#cbd5e1;
@@ -64,7 +65,7 @@ h1{font-size:clamp(1.8rem,5vw,2.65rem);line-height:1.15;letter-spacing:1px;margi
 .pill{display:inline-flex;align-items:center;gap:7px;margin-top:18px;padding:5px 11px;border-radius:99px;border:1px solid rgba(49,130,206,.35);background:rgba(49,130,206,.1);color:#9acfff;font-size:.75rem;font-weight:800;letter-spacing:.6px}
 .layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:18px;align-items:start}
 nav,.panel,.rule-card,.callout{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
-nav{padding:16px;position:sticky;top:16px}
+
 .nav-title{font-size:.72rem;color:var(--text-muted);font-weight:850;letter-spacing:1.7px;text-transform:uppercase;margin:0 0 10px}
 nav a{display:block;color:var(--text-light);font-size:.83rem;font-weight:650;padding:8px 10px;border-radius:6px;border-left:2px solid transparent;text-decoration:none;transition:.2s}
 nav a:hover{background:var(--bg-card-hover);color:#fff;border-left-color:var(--accent-primary);padding-left:13px}
@@ -474,10 +475,78 @@ footer span{color:var(--text-muted)}
             color: var(--text-main);
             font-weight: 700;
         }
+        .nav-container{
+        	width:100%;
+        	margin:9px 0px 0px 0px;
+        	padding: 0px 0px 5px 0px;
+        }
+        .nav-btn-register {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .nav-btn-register:hover {
+            color: #fff;
+            border-color: var(--accent-primary);
+            background: var(--bg-surface-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        .nav-btn-small {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin:0px 2px 0px 2px;
+            padding: 4px 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-family: var(--font-display);
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .nav-btn-small:hover {
+            color: #fff;
+            border-color: var(--accent-primary);
+            background: var(--bg-surface-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
 </style>
 </head>
 <body id="pagetop">
 <div class="page">
+
+       <!--  user navigation bar -->
+            <div class="nav-container">
+            <div style="width:49%; display:inline-block; text-align:left;">
+            <div id="welcomeUser" class="hidden">
+            <span style="font-size:13px; color:#ccc;">&nbsp; Welcome</span> <span id="prousername"style="font-size:13px; color:var(--accent-primary);">nameHolder</span>
+            </div>
+            </div>
+              <div style="width:49%; display:inline-block; text-align:right;">
+              	<a href="register.html" class="nav-btn-small" id="register-btn">Sign Up</a> 
+                <a href="login.html" class="nav-btn-small" id="login-btn">Login</a> 
+                <a href="admin.html" class="nav-btn-small hidden" id="admin-btn">Admin</a> 
+                <a href="dashboard.html" class="nav-btn-small hidden" id="dash-btn">Dashboard</a> 
+                <button class="nav-btn-small hidden" id="logout-btn">Logout</button> 
+              </div>
+			</div>
   
   
 <div class="footer-logos">
@@ -837,14 +906,64 @@ footer span{color:var(--text-muted)}
 </div>
 
 <script>
-			 const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
-       const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-        
+	const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
+    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+
        
     if (typeof window.supabaseInstance === 'undefined') {
         window.supabaseInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
     const supabaseClient = window.supabaseInstance;
+
+    async function verifyAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                //window.location.href = 'login.html';
+                document.getElementById('prousername').textContent = 'Visitor';
+                //document.getElementById('logout-btn').classList.add('hidden');
+            }else {
+                const user = session.user;
+                const { data: profile, profileError } = await supabaseClient
+                    .from('profiles')
+                    .select('username, role')
+                    .eq('id', user.id)
+                    .single();
+
+                if (profileError || !profile) {
+                    document.getElementById('prousername').textContent = 'Visitor';
+                    return;
+                }
+
+                document.getElementById('register-btn').classList.add('hidden');
+                document.getElementById('login-btn').classList.add('hidden');
+                document.getElementById('dash-btn').classList.remove('hidden');
+                document.getElementById('logout-btn').classList.remove('hidden');
+                document.getElementById('dash-btn').classList.remove('hidden');
+                document.getElementById('welcomeUser').classList.remove('hidden');
+                
+
+                const userRole = profile.role || 'user';
+                document.getElementById('prousername').textContent = profile.username || 'Administrator';
+
+                if (userRole === 'user') {
+                    //window.location.href = 'index.html';
+                }
+                if (userRole === 'moderator') {
+                    //window.location.href = 'index.html';
+                }
+                if (userRole === 'admin') {
+                    //document.getElementById('admin-section').style.display = 'block';
+                    document.getElementById('admin-btn').classList.remove('hidden');
+                }
+            }
+    }
+    verifyAuth();
+
+    // Logout
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await supabaseClient.auth.signOut();
+            window.location.href = './';
+        });
 	
 
     async function loadConfig() {

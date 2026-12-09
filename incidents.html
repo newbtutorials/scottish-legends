@@ -635,10 +635,78 @@
 		    /* transition: opacity 0.25s ease; */
 		    align-items: center;
 		}
+        .nav-container{
+        	width:100%;
+        	margin:10px 0px 0px 0px;
+        	padding: 0px 0px 5px 0px;
+        }
+        .nav-btn-register {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .nav-btn-register:hover {
+            color: #fff;
+            border-color: var(--accent-primary);
+            background: var(--bg-surface-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        .nav-btn-small {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin:0px 2px 0px 2px;
+            padding: 4px 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-family: var(--font-display);
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .nav-btn-small:hover {
+            color: #fff;
+            border-color: var(--accent-primary);
+            background: var(--bg-surface-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
     </style>
 </head>
 <body>
     <div class="container" id="pagetop">
+
+           <!--  user navigation bar -->
+            <div class="nav-container">
+            <div style="width:49%; display:inline-block; text-align:left;">
+            <div id="welcomeUser" class="hidden">
+            <span style="font-size:12px; color:#ccc;">&nbsp; Welcome</span> <span id="prousername"style="font-size:12px; color:var(--accent-primary);">nameHolder</span>
+            </div>
+            </div>
+              <div style="width:49%; display:inline-block; text-align:right;">
+              	<a href="register.html" class="nav-btn-small" id="register-btn">Sign Up</a> 
+                <a href="login.html" class="nav-btn-small" id="login-btn">Login</a> 
+                <a href="admin.html" class="nav-btn-small hidden" id="admin-btn">Admin</a> 
+                <a href="dashboard.html" class="nav-btn-small hidden" id="dash-btn">Dashboard</a> 
+                <button class="nav-btn-small hidden" id="logout-btn">Logout</button> 
+              </div>
+			</div>
 
 
 <div class="footer-logos">
@@ -894,10 +962,60 @@
     </footer>
 
     <script>
-    	  const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
+    	 const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
         const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-        
+
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function verifyAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                //window.location.href = 'login.html';
+                document.getElementById('prousername').textContent = 'Visitor';
+                //document.getElementById('logout-btn').classList.add('hidden');
+            }else {
+                const user = session.user;
+                const { data: profile, profileError } = await supabaseClient
+                    .from('profiles')
+                    .select('username, role')
+                    .eq('id', user.id)
+                    .single();
+
+                if (profileError || !profile) {
+                    document.getElementById('prousername').textContent = 'Visitor';
+                    return;
+                }
+
+                document.getElementById('register-btn').classList.add('hidden');
+                document.getElementById('login-btn').classList.add('hidden');
+                document.getElementById('dash-btn').classList.remove('hidden');
+                document.getElementById('logout-btn').classList.remove('hidden');
+                document.getElementById('dash-btn').classList.remove('hidden');
+                document.getElementById('welcomeUser').classList.remove('hidden');
+                
+
+                const userRole = profile.role || 'user';
+                document.getElementById('prousername').textContent = profile.username || 'Administrator';
+
+                if (userRole === 'user') {
+                    //window.location.href = 'index.html';
+                }
+                if (userRole === 'moderator') {
+                    //window.location.href = 'index.html';
+                }
+                if (userRole === 'admin') {
+                    //document.getElementById('admin-section').style.display = 'block';
+                    document.getElementById('admin-btn').classList.remove('hidden');
+                }
+            }
+    }
+    verifyAuth();
+
+    // Logout
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await supabaseClient.auth.signOut();
+            window.location.href = './';
+        });
 
         let categories = [];
         let allSessions = [];

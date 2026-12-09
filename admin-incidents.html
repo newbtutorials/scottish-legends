@@ -806,6 +806,8 @@
 
     <div id="toast" class="toast">Saved!</div>
     
+    
+    
     <!-- Footer -->
     <footer>
         <div class="footer-content">
@@ -817,14 +819,39 @@
 
     <script>
         const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
-        const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-        
+    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         async function verifyAuth() {
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (!session) {
                 window.location.href = 'login.html';
+            }
+            
+            const user = session.user;
+
+            const { data: profile, profileError } = await supabaseClient
+                .from('profiles')
+                .select('username, role')
+                .eq('id', user.id)
+                .single();
+
+            if (profileError || !profile) {
+                document.getElementById('prousername').textContent = 'Administrator';
+                return;
+            }
+
+            const userRole = profile.role || 'user';
+            document.getElementById('prousername').textContent = profile.username || 'Administrator';
+
+            if (userRole === 'user') {
+                window.location.href = './';
+            }
+            if (userRole === 'moderator') {
+                window.location.href = './';
+            }
+            if (userRole === 'admin') {
+                //document.getElementById('admin-section').style.display = 'block';
             }
         }
         verifyAuth();
@@ -1012,32 +1039,7 @@
             });
         }
         
-        async function loadProfiles() {
-            try {
-                const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
-                if (authError || !user) {
-                    console.warn('No authenticated user found:', authError?.message || '');
-                    return;
-                }
-
-                const { data, error } = await supabaseClient
-                    .from('profiles')
-                    .select('username')
-                    .eq('id', user.id)
-                    .single();
-
-                if (error) {
-                    console.warn('Profile not found:', error.message);
-                    return;
-                }
-
-                if (data) {
-                    document.getElementById('prousername').textContent = data.username || '';
-                }
-            } catch (err) {
-                console.error('Error loading profiles:', err);
-            }
-        }
+        
 
         function showToast(msg) {
             const t = document.getElementById('toast');
@@ -2187,7 +2189,6 @@
             await loadCategories();
             populateTrackDropdowns();
             await loadSessionsList();
-            loadProfiles();
         }
         
         function goToTop(event) {

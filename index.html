@@ -168,7 +168,6 @@
             letter-spacing: 3px;
             line-height: 1.1;
             background: linear-gradient(180deg, #ffffff 15%, #cbd5e1 100%);
-            -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         
@@ -962,47 +961,106 @@
 				        display:none;
 				    }
 				}
-                /* new and annaouncements panels */
-                .panel {
-                    background: var(--bg-surface);
-                    backdrop-filter: blur(10px);
-                    border: 1px solid var(--border-subtle);
-                    border-left: 3px solid var(--border-strong);
-                    border-radius: 12px;
-                    padding: 10px 24px 0px 24px;
-                    transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-                    display: flex;
-                    align-items: center;
-                    gap: 18px;
-                    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-                    position: relative;
-                    overflow: hidden;
-                    margin-bottom: 20px;
-                }
-                .panel:hover {
-                    background: var(--bg-surface-hover);
-                    border-color: var(--border-strong);
-                    border-left-color: var(--accent-primary);
-                    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255,255,255,0.04);
-                }
-                .panel-content{
-                    padding:0px 0px 0px 0px;
-                }
-                .panel-content a { text-decoration: none; color:var(--accent-primary);}
-                .panel-content a:hover { color:var(--accent-blue); }
-                .panel-content h1{
-                    font-size: 16px;
-                    border-bottom: 1px solid var(--accent-primary);
-                    padding-bottom: 5px;
-                }
-                .panel-content p{
-                    font-size: 15px;
-                    margin:16px 0px 22px 0px;
-                }
-                .panel-content-date{
-                    font-size: 12px;
-                    color: var(--text-muted);
-                }
+                /* =========================================
+           RULES PANEL
+        ========================================= */
+        .panel {
+            background: var(--bg-surface);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 0px 28px 10px 28px;
+            transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            position: relative;
+            overflow: hidden;
+            margin: 0px 0px 20px 0px;
+        }
+
+        .panel-content {
+            width: 100%;
+            padding: 0;
+        }
+
+        .panel-content a { text-decoration: none; color: var(--accent-primary); }
+        .panel-content a:hover { color: var(--accent-blue); }
+
+        .panel-content h1 {
+            font-family: var(--font-display);
+            font-size: 1.10rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 1px solid var(--border-strong);
+            padding-bottom: 4px;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .panel-content p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-light);
+            margin: 12px 0 0px 0;
+        }
+
+        .rules-tagline {
+            color: var(--accent-gold) !important;
+            font-weight: 600;
+            font-style: italic;
+            margin-top: 0 !important;
+            margin-bottom: 10px !important;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+            margin: 0px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            
+        }
+
+        .rules-list li {
+            position: relative;
+            padding: 12px 16px 12px 38px;
+            background: rgba(23, 28, 40, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            font-size: 0.94rem;
+            line-height: 1.5;
+            color: var(--text-main);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+    
+
+        .rules-list li::before {
+            content: "▸";
+            position: absolute;
+            left: 16px;
+            top: 11px;
+            color: var(--accent-primary);
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .rules-outro {
+            padding-top: 0px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-light) !important;
+        }
+
+        .panel-content-date {
+            font-size: 12px;
+            color: var(--text-muted) !important;
+            margin-top: 8px !important;
+            margin-bottom:0px;
+        }
         /* =========================================
            MAIN NAVIGATION BAR
         ========================================= */
@@ -1032,17 +1090,57 @@
             text-transform: uppercase;
             transition: all 0.2s ease;
         }
-
-        .nav-btsn:hover {
-            background: var(--accent-primary);
-            color: #ffffff;
-            border-color: var(--accent-primary);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 14px var(--accent-glow);
-        }
         .nav-btn:hover {
             color: #fff;
             border-color: var(--accent-primary);
+            background: var(--bg-surface-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        
+        .nav-btn-small {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin:0px 2px 0px 2px;
+            padding: 4px 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-family: var(--font-display);
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .nav-btn-small:hover {
+            color: #fff;
+            border-color: var(--accent-primary);
+            background: var(--bg-surface-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        .nav-btn-signup {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--accent-primary);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-family: var(--font-display);
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .nav-btn-signup:hover {
+            color: #fff;
+            border-color: var(--accent-green);
             background: var(--bg-surface-hover);
             transform: translateY(-1px);
             box-shadow: 0 4px 12px var(--accent-glow);
@@ -1053,6 +1151,18 @@
             background: rgba(49, 130, 206, 0.16);
             border-color: var(--accent-primary);
             color: #ffffff;
+        }
+        .nav-btsn:hover {
+            background: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+        .nav-container{
+        	width:100%;
+        	margin:10px 0px 0px 0px;
+        	padding: 0px 0px 5px 0px;
         }
 
         @media (max-width: 600px) {
@@ -1074,9 +1184,23 @@
 
 <div class="page-wrapper">
     <div class="container">
-
-              
-
+    					
+            <!--  user navigation bar -->
+            <div class="nav-container">
+            <div style="width:49%; display:inline-block; text-align:left;">
+            <div id="welcomeUser" class="hidden">
+            <span style="font-size:12px; color:#ccc;">&nbsp; Welcome</span> <span id="prousername"style="font-size:12px; color:var(--accent-primary);">nameHolder</span>
+            </div>
+            </div>
+              <div style="width:49%; display:inline-block; text-align:right;">
+              	<a href="register.html" class="nav-btn-small" id="register-btn">Sign Up</a> 
+              	<a href="login.html" class="nav-btn-small" id="login-btn">Login</a>
+                <a href="admin.html" class="nav-btn-small hidden" id="admin-btn">Admin</a>
+                <a href="dashboard.html" class="nav-btn-small hidden" id="dash-btn">Dashboard</a>
+              	<button class="nav-btn-small hidden" id="logout-btn">Logout</button> 
+              </div>
+			</div>
+							
 <div class="footer-logos">
     <!-- AC LOGO -->
     <div class="footer-logo">
@@ -1236,15 +1360,9 @@
 </g>
 </svg>
 </div>
-</div>
-
-     
-    	
+</div> 	
         <!-- Header -->
-        <header id="pagetop">
-
-      
-        	
+        <header id="pagetop">            	
             <div id="imageLogoContainer" style="width: 100%; margin: 0 auto;">
             	    <a href="./" class="svgBorder">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 200" width="100%" height="100%">
@@ -1272,9 +1390,7 @@
                     </g>
                 </svg>
                 </a>
-            </div>
-
-        
+            </div>       
         </header>
 
          <!-- Main Navigation -->
@@ -1291,13 +1407,35 @@
 
   
         
-        <div id="loading" class="loading">Loading Championship Leaderboards...</div>
+      
         <div id="errorMsg" class="error hidden"></div>
 
         <!-- Breadcrumb Navigation -->
         <div id="breadcrumbContainer" class="breadcrumbs hidden">
             <span class="breadcrumb-item" onclick="resetToLeagues()">Home</span>
         </div>
+        
+         <div id="showNews" class="hidden">
+            <div class="panel">
+                <div class="panel-content">
+                    <h1>Announcement</h1>
+
+                    <ul class="rules-list">
+                        <li>
+                        <div style="padding:0px; margin:0px 0px 7px 0px;"><span style="color:var(--accent-gold); font-size:16px; font-weight:600; font-style:italic;">Fun Friday Championship S4 Round 5 Barcelona Postponed!</span></div>
+                        Our Fun friday championship round 5 at barcelona has now been postponed and is rescheduled for the 18th of December.<br>
+                        <br>
+                        <i style="font-size:14px;">The Legends Staff</i>              
+                        <p class="panel-content-date" style="font-size:12px;">Posted on December 7th, 2026</p>
+                    </li>
+                    </ul>
+                    
+
+                </div>
+            </div>
+        </div>
+
+          <div id="loading" class="loading">Loading Championship Leaderboards...</div>
 
         <!-- Step 1: Leagues Grid -->
         <div id="leaguesView" class="hidden">
@@ -1306,6 +1444,8 @@
             </div>
             <div id="leaguesList" class="grid-container"></div>
         </div>
+        
+        
         
         <!-- Quick Access Cards (Hotlaps & Stewarding) -->
         <div id="quicklinksGrid" class="quick-links-grid hidden">
@@ -1346,11 +1486,13 @@
             
         </div>
         
+        
+        
         <!-- Front Page Championship Schedules Section -->
         <div id="showCalendar" class="hidden">
             <div id="schedulesFrontView" class="hidden" style="margin-top: 10px;">
                 <div class="section-header">
-                    <span class="section-title">Season Calendars</span>
+                    <span class="section-title">Season Calendars &amp; <span style="color:var(--accent-green);">Sign Up</span></span>
                 </div>
                 <div id="frontSchedulesContainer"></div>
             </div>
@@ -1476,12 +1618,56 @@
 
 <script>
 	  const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
-    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-    
+        const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+
     if (typeof window.supabaseInstance === 'undefined') {
         window.supabaseInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
     const supabaseClient = window.supabaseInstance;
+
+    async function verifyAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                //window.location.href = 'login.html';
+                document.getElementById('prousername').textContent = 'Visitor';
+                //document.getElementById('logout-btn').classList.add('hidden');
+            }else {
+                const user = session.user;
+                const { data: profile, profileError } = await supabaseClient
+                    .from('profiles')
+                    .select('username, role')
+                    .eq('id', user.id)
+                    .single();
+
+                if (profileError || !profile) {
+                    document.getElementById('prousername').textContent = 'Visitor';
+                    return;
+                }
+
+                document.getElementById('register-btn').classList.add('hidden');
+                document.getElementById('login-btn').classList.add('hidden');
+                document.getElementById('dash-btn').classList.remove('hidden');
+                document.getElementById('logout-btn').classList.remove('hidden');
+                document.getElementById('dash-btn').classList.remove('hidden');
+                document.getElementById('welcomeUser').classList.remove('hidden');
+                
+
+                const userRole = profile.role || 'user';
+                document.getElementById('prousername').textContent = profile.username || 'Administrator';
+
+                if (userRole === 'user') {
+                    //window.location.href = 'index.html';
+                }
+                if (userRole === 'moderator') {
+                    //window.location.href = 'index.html';
+                }
+                if (userRole === 'admin') {
+                    //document.getElementById('admin-section').style.display = 'block';
+                    document.getElementById('admin-btn').classList.remove('hidden');
+                }
+            }
+    }
+        verifyAuth();
     
     const CAR_MODELS = {
       '0': 'Porsche 991 GT3 R', '1': 'Mercedes-AMG GT3 (2015)', '2': 'Ferrari 488 GT3', '3': 'Audi R8 LMS', '4': 'Lamborghini Huracán GT3',
@@ -1546,11 +1732,7 @@
 
             if (data) {
                 localTimezone = data.local_tz || '';
-                
-               
-                
-                
-                
+
                 const showCalendar = document.getElementById('showCalendar');
                 if (data.showcalendar === true) {
                     if (showCalendar) showCalendar.classList.remove('hidden');  
@@ -1578,12 +1760,21 @@
                 	}
                 
                 document.getElementById('showRules').classList.remove('hidden');
+                document.getElementById('showNews').classList.remove('hidden');
         
             }
         } catch (err) {
             console.error('Error loading site configuration:', err);
         }
     }
+
+    // Logout
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await supabaseClient.auth.signOut();
+            window.location.href = './';
+        });
+
+        
     
     function hexToRgba(hex, alpha) {
         let cleanHex = hex.replace('#', '');
@@ -1682,12 +1873,13 @@
         
         document.getElementById('schedulesFrontView').classList.remove('hidden');
         
-        // Hello! 
+       
         document.getElementById('quicklinksGrid').classList.remove('hidden');
         document.getElementById('hotlapsView').classList.remove('hidden');
         document.getElementById('incidentsView').classList.remove('hidden');
         
         document.getElementById('showRules').classList.remove('hidden');
+        document.getElementById('showNews').classList.remove('hidden');
         renderLeagues();
     }
 
@@ -1837,9 +2029,10 @@
 						        ? new Date(row.racedate) < new Date()
 						        : false;
 								
-								// ${eventStatus} ${raceCardClass}
+							// ${eventStatus} ${raceCardClass}
 						    const eventStatus = racePassed ? '( Complete )' : '( Upcoming )';
 						    const raceCardClass = racePassed ? 'session-name-status-passed' : 'session-name-status';
+                            const showSignup = racePassed ? '' : '<div class="session"><button class="nav-btn-signup racesignup">Sign Up For Race</button></div>';
 
 						    let checkpractice = row.practicetimelength > 0 ?
 						        `<div class="session"><span class="session-name">PRACTICE:</span><strong>${row.practicetimelength}</strong><span class="session-unit">MIN</span></div>` :
@@ -1852,6 +2045,7 @@
                                 <span class="race-number-label">RACE</span>
                                 <span class="race-number-value">${row.raceid ?? '—'}</span>
                             </div>
+
                             <div class="race-main">
                                 <div class="race-track">
                                     <span class="race-label">CIRCUIT</span>
@@ -1864,6 +2058,7 @@
                                     <span class="local-tz-display"><span>${escapeHtml(formattedRaceTime)}</span> ${escapeHtml(localTimezone)}</span>
                                 </div>
                             </div>
+
                             <div class="race-requirements">
                                 <div class="requirement">
                                     <span class="requirement-label">PIT STOP</span>
@@ -1878,11 +2073,14 @@
                                     <span class="requirement-value">${row.tyresReq ? '✅' : '❌'}</span>
                                 </div>
                             </div>
+
                             <div class="race-sessions">
+                                ${showSignup}
                                 ${checkpractice}
                                 <div class="session"><span class="session-name">QUALIFYING:</span><strong>${row.qualitimelength}</strong><span class="session-unit">MIN</span></div>
                                 <div class="session"><span class="session-name">RACE:</span><strong>${row.racetimelength}</strong><span class="session-unit">MIN</span></div>
                             </div>
+
                         </div>
                     `;
                 });
@@ -1900,11 +2098,23 @@
                 groupWrapper.appendChild(contentDiv);
                 container.appendChild(groupWrapper);
             }
+            
+        
         });
 
         document.getElementById('schedulesFrontView').classList.remove('hidden');
+// Race Sign Up test buttons
+document.querySelectorAll('.racesignup').forEach(button => {
+    button.addEventListener('click', () => {
+        alert('Race Sign Up Feature Currently in Development. Check Back Soon!');
+        console.log('Alert Fired');
+    });
+});
+        
         
     }
+
+    
 
     function selectLeague(league) {
         selectedLeague = league;
@@ -1912,6 +2122,7 @@
         document.getElementById('schedulesFrontView').classList.add('hidden');
   
         document.getElementById('showRules').classList.add('hidden');
+        document.getElementById('showNews').classList.add('hidden');
         
         document.getElementById('quicklinksGrid').classList.add('hidden');
         document.getElementById('hotlapsView').classList.add('hidden');
@@ -2329,6 +2540,7 @@
 
     fetchAllData();
 </script>
+<!-- Legends Mascot -->
 <div class="corner-graphic">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
@@ -2336,39 +2548,25 @@
       <feDropShadow dx="-2.5" dy="-1.5" stdDeviation="2" flood-color="#06f5ff" flood-opacity="0.85" />
       <feDropShadow dx="2.5" dy="2" stdDeviation="2" flood-color="#ea06ed" flood-opacity="0.85" />
     </filter>
-  </defs>
-
+</defs>
   <g filter="url(#stickerGlow)">
-    
     <g>
       <path d="M 385,29 C 402,22 428,46 426,76 C 424,96 408,108 403,100 C 399,93 406,75 402,58 C 397,43 379,36 385,29 Z" fill="#ffffff" stroke="#000000" stroke-width="8.5" stroke-linejoin="round" />
     </g>
-
-    
     <g>
       <path d="M 81,379 C 72,374 44,378 41,390 C 38,401 56,404 68,397 C 78,391 87,383 81,379 Z" fill="#ffffff" stroke="#000000" stroke-width="8" stroke-linejoin="round" />
     </g>
-
-    
     <g id="thumbs-up-arm" transform="translate(-4, 38) rotate(-8 145 300) scale(1)">
-      
       <path d="M 164,282
                C 136,272 104,270 84,277
                L 88,314
-               C 110,312 136,316 160,324 Z" fill="#ffffff" stroke="#000000" stroke-width="12.5" stroke-linejoin="round" stroke-linecap="round" />
-
-      
-      <path d="M 89,302 C 110,302 134,308 156,318 L 154,323 C 132,315 108,310 89,312 Z" fill="#9e99b5" />
-
-      
-      <g>
-        
+               C 110,312 136,316 160,324 Z" fill="#ffffff" stroke="#000000" stroke-width="12.5" stroke-linejoin="round" stroke-linecap="round" /> 
+      <path d="M 89,302 C 110,302 134,308 156,318 L 154,323 C 132,315 108,310 89,312 Z" fill="#9e99b5" />  
+      <g>     
         <path d="M 62,275
                  C 58,255 62,235 72,229
                  C 80,224 89,229 89,240
-                 C 89,250 86,262 86,274 Z" fill="#ffffff" stroke="#000000" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
-
-        
+                 C 89,250 86,262 86,274 Z" fill="#ffffff" stroke="#000000" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />      
         <path d="M 86,274
                  C 92,273 96,277 95,283
                  C 98,285 98,291 94,294
@@ -2376,28 +2574,19 @@
                  C 94,309 91,314 85,315
                  L 60,315
                  C 51,315 47,307 49,297
-                 C 51,286 55,277 62,275 Z" fill="#ffffff" stroke="#000000" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
-
-        
+                 C 51,286 55,277 62,275 Z" fill="#ffffff" stroke="#000000" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />      
         <path d="M 65,285 L 91,284" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" />
         <path d="M 64,295 L 91,294" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" />
         <path d="M 64,305 L 88,304" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" />
       </g>
-    </g>
-
-    
-    
+    </g>  
     <g>
       <path d="M 239,432 L 243,451 C 214,447 166,464 139,486 C 134,490 138,495 148,495 L 285,491 L 283,435 Z" fill="#9a4408" stroke="#000000" stroke-width="13" stroke-linejoin="round" />
       <path d="M 234,457 C 204,456 164,471 146,487 L 195,485 C 216,476 232,467 234,457 Z" fill="#f97316" />
-    </g>
-
-    
+    </g>   
     <g>
       <path d="M 353,434 L 353,491 L 484,490 C 489,490 489,484 483,478 C 462,458 424,448 395,451 L 392,424 Z" fill="#a34809" stroke="#000000" stroke-width="13" stroke-linejoin="round" />
-    </g>
-
-    
+    </g> 
     <g>
       <path d="M 157,114
                C 118,118 82,138 69,164
@@ -2411,9 +2600,7 @@
                L 459,259
                C 452,196 396,154 302,152
                C 262,151 232,157 215,165
-               C 198,142 178,122 157,114 Z" fill="#ffffff" stroke="#000000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" />
-
-      
+               C 198,142 178,122 157,114 Z" fill="#ffffff" stroke="#000000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" />     
       <path d="M 155,288
                C 162,354 188,404 242,422
                C 296,439 370,432 414,398
@@ -2421,27 +2608,19 @@
                C 464,348 483,302 480,254
                C 464,288 446,322 424,344
                C 380,382 308,390 246,374
-               C 198,362 172,332 155,288 Z" fill="#9e99b5" />
-
-      
+               C 198,362 172,332 155,288 Z" fill="#9e99b5" />   
       <path d="M 218,164 C 198,174 186,188 182,197" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" />
       <path d="M 149,269 L 148,302" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" />
       <path d="M 426,271 C 446,275 470,262 488,242" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-
-    
-    <ellipse cx="140" cy="158" rx="12" ry="15" transform="rotate(-18 140 158)" fill="#000000" />
-
-    
+    <ellipse cx="140" cy="158" rx="12" ry="15" transform="rotate(-18 140 158)" fill="#000000" />  
     <g>
       <path d="M 110,192
                C 86,195 45,222 34,242
                C 29,252 40,260 62,258
                C 96,254 134,234 144,218
                C 150,208 134,190 110,192 Z" fill="#f7b519" stroke="#000000" stroke-width="12.5" stroke-linejoin="round" />
-    </g>
-
-    
+    </g>  
     <g transform="rotate(-21.5 112 122)">
       <path d="M 52,79 L 164,79 C 167,79 169,81 169,84 L 169,129 L 52,129 Z" fill="#07080a" stroke="#000000" stroke-width="6" stroke-linejoin="round" />
       <path d="M 12,129 L 169,129" stroke="#000000" stroke-width="12" stroke-linecap="round" />

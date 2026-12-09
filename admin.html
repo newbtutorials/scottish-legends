@@ -84,7 +84,6 @@
             letter-spacing: 2.5px;
             padding-bottom: 5px;
             background: linear-gradient(135deg, #ffffff 0%, #9fb6c9 100%);
-            -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
 		}
 		
@@ -1057,13 +1056,40 @@
     <script>
         const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
         const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
-        // check for logged in session if not kick to login.html
+        
         async function verifyAuth() {
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (!session) {
                 window.location.href = 'login.html';
+            }
+            
+            const user = session.user;
+
+            const { data: profile, profileError } = await supabaseClient
+                .from('profiles')
+                .select('username, role')
+                .eq('id', user.id)
+                .single();
+
+            if (profileError || !profile) {
+                document.getElementById('prousername').textContent = 'Administrator';
+                return;
+            }
+
+            const userRole = profile.role || 'user';
+            document.getElementById('prousername').textContent = profile.username || 'Administrator';
+
+            if (userRole === 'user') {
+                window.location.href = './';
+            }
+            if (userRole === 'moderator') {
+                window.location.href = './';
+            }
+            if (userRole === 'admin') {
+                //document.getElementById('admin-section').style.display = 'block';
             }
         }
         verifyAuth();
@@ -1183,7 +1209,6 @@
             await loadUploadedRaces();
             await loadDriversList();
             loadScheduleTable();
-            loadProfiles();
         }
         
         // prune drivers
@@ -1221,29 +1246,7 @@
             }
         };
         
-        // ==========================================
-        //  SITE PROFILES LOGIC
-        // ==========================================
-        async function loadProfiles() {
-            try {
-                const { data, error } = await supabaseClient
-                    .from('profiles')
-                    .select('*')
-                    .limit(1)
-                    .single();
-
-                if (error) {
-                    console.warn('No profiles found:', error.message);
-                    return;
-                }
-
-                if (data) {
-                    document.getElementById('prousername').innerHTML = data.username || '';
-                }
-            } catch (err) {
-                console.error('Error loading profiles:', err);
-            }
-        }
+        
 
         // ==========================================
         // 0. SITE CONFIGURATION LOGIC
@@ -1278,8 +1281,8 @@
 
         document.getElementById('saveConfigBtn').addEventListener('click', async () => {
             const tzlocal = document.getElementById('localtzInput').value.trim();
-            const newAdminPassword = document.getElementById('newAdminPasswordInput').value.trim();
-            const confirmnewAdminPassword = document.getElementById('confirmnewAdminPasswordInput').value.trim();
+            const newAdminPassword = document.getElementById('newAdminPasswordInput').value;
+            const confirmnewAdminPassword = document.getElementById('confirmnewAdminPasswordInput').value;
             const statusDiv = document.getElementById('configStatus');
             const discordLink = document.getElementById('discordInput').value.trim();
             const youtubeLink = document.getElementById('youtubeInput').value.trim();
@@ -1358,7 +1361,6 @@
                 statusDiv.style.color = '#68d391';
                 statusDiv.innerText = 'Configuration saved successfully!';
                 loadConfig();
-                loadProfiles();
             } catch (err) {
                 statusDiv.style.color = '#fc8181';
                 statusDiv.innerText = 'Error saving configuration: ' + err.message;
@@ -1527,7 +1529,7 @@
                         }
                     }
 
-                    await supabaseClient.from('championships').delete().eq('league_id', id);
+                    await supabaseClient.from('championships').delete().eq('id', id);
                 }
 
                 const { error: leagueErr } = await supabaseClient.from('leagues').delete().eq('id', id);
@@ -2152,36 +2154,65 @@
                     const wetLapVal = (isWetRaw === 1 || isWetRaw === true) ? 'wet' : 'dry';
                     const postRacePenalties = jsonData.post_race_penalties || [];
 
-                    // 1. Prepare results for champresults table
-                    const resultsToInsert = scoringLinesFiltered.map((line, index) => {
+                    // 1. Prepare results for champresults table sorted by lapCount desc, then totalTime + penalty asc
+                    const scoredEntries = scoringLinesFiltered.map((line, originalIndex) => {
                         const driver = line.car?.drivers?.[0] || {};
                         const firstName = driver.firstName || '';
                         const lastName = driver.lastName || '';
                         const driverName = `${firstName} ${lastName}`.trim();
                         const driverId = driver.playerId || '';
                         const timing = line.timing || {};
-                        const finalPos = index + 1;
                         const carId = line.car?.carId;
 
                         const matchedPenalty = postRacePenalties.find(p => 
                             p.carId === carId && p.driverIndex === 0
                         );
 
+                        const penaltySec = matchedPenalty ? Number(matchedPenalty.penaltyValue ?? 0) : 0;
+                        const lapCount = Number(timing.lapCount ?? 0);
+                        const rawTotalTime = Number(timing.totalTime ?? Number.MAX_SAFE_INTEGER);
+                        const effectiveTotalTime = rawTotalTime + (penaltySec * 1000);
+
                         return {
-                            driver_name: driverName || 'Unknown Driver',
-                            car_model: String(line.car?.carModel ?? '0'),
+                            line,
+                            driverName,
+                            driverId,
+                            timing,
+                            penaltySec,
+                            lapCount,
+                            effectiveTotalTime,
+                            originalIndex
+                        };
+                    });
+
+                    scoredEntries.sort((a, b) => {
+                        if (b.lapCount !== a.lapCount) {
+                            return b.lapCount - a.lapCount;
+                        }
+                        if (a.effectiveTotalTime !== b.effectiveTotalTime) {
+                            return a.effectiveTotalTime - b.effectiveTotalTime;
+                        }
+                        return a.originalIndex - b.originalIndex;
+                    });
+
+                    const resultsToInsert = scoredEntries.map((entry, index) => {
+                        const finalPos = index + 1;
+
+                        return {
+                            driver_name: entry.driverName || 'Unknown Driver',
+                            car_model: String(entry.line.car?.carModel ?? '0'),
                             track: trackName,
-                            best_lap_ms: timing.bestLap ?? 0,
-                            total_time_ms: timing.totalTime ?? 0,
-                            penalty_time: matchedPenalty ? (matchedPenalty.penaltyValue ?? 0) : 0,
+                            best_lap_ms: entry.timing.bestLap ?? 0,
+                            total_time_ms: entry.timing.totalTime ?? 0,
+                            penalty_time: entry.penaltySec,
                             session_id: sessionName,
                             wetlap: wetLapVal,
-                            best_splits: timing.bestSplits || [],
+                            best_splits: entry.timing.bestSplits || [],
                             final_position: finalPos, 
                             championshipid: championshipSelect, 
                             raceid: raceInput,
                             rpoints: calculatePoints(finalPos, pointsSystem),
-                            driversid: driverId
+                            driversid: entry.driverId
                         };
                     });
 
@@ -2467,10 +2498,10 @@
                     <td><strong>${escapeHtml(driver.driver_name)}</strong></td>
                     <td>${escapeHtml(friendlyCarName)}</td>
                     <td>
-                        <input type="number" class="form-input pos-input" data-index="${index}" value="${driver.final_position ?? ''}" min="1" readonly>
+                        <input type="number" class="form-input pos-input" data-index="${index}" value="${driver.final_position ?? ''}" min="1">
                     </td>
                     <td>
-                        <input type="number" class="form-input pts-input" data-index="${index}" value="${driver.rpoints ?? 0}" readonly>
+                        <input type="number" class="form-input pts-input" data-index="${index}" value="${driver.rpoints ?? 0}">
                     </td>
                      <td>
                         <input type="number" class="form-input plt-input" data-index="${index}" value="${driver.penalty_time ?? 0}">

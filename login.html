@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scottish Legends - Admin Login</title>
+    <title>Scottish Legends - Login</title>
     <!-- Include Supabase JS Client via CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
@@ -33,6 +33,7 @@
             background-color: #12161f;
             color: #e1e1e6;
         }
+        a {text-decoration:none;}
         .header {
 		    display: flex;
 		    flex-direction: column;
@@ -63,7 +64,6 @@
             letter-spacing: 2.5px;
             padding-bottom: 5px;
             background: linear-gradient(135deg, #ffffff 0%, #9fb6c9 100%);
-            -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
 		}
 
@@ -651,7 +651,7 @@
         <div class="login-box">
             <div class="login-brand">
                 <div class="login-logo" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+                <a href="./"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
   <defs>
     <filter id="stickerGlow" x="-15%" y="-15%" width="130%" height="130%">
       <feDropShadow dx="-2.5" dy="-1.5" stdDeviation="2" flood-color="#06f5ff" flood-opacity="0.85" />
@@ -659,37 +659,25 @@
     </filter>
   </defs>
   <g transform="translate(-44, -24) scale(0.5)">
-  <g filter="url(#stickerGlow)">
-    
+  <g filter="url(#stickerGlow)">    
     <g>
       <path d="M 385,29 C 402,22 428,46 426,76 C 424,96 408,108 403,100 C 399,93 406,75 402,58 C 397,43 379,36 385,29 Z" fill="#ffffff" stroke="#000000" stroke-width="8.5" stroke-linejoin="round" />
-    </g>
-
-    
+    </g> 
     <g>
       <path d="M 81,379 C 72,374 44,378 41,390 C 38,401 56,404 68,397 C 78,391 87,383 81,379 Z" fill="#ffffff" stroke="#000000" stroke-width="8" stroke-linejoin="round" />
-    </g>
-
-    
+    </g> 
     <g id="thumbs-up-arm" transform="translate(-4, 38) rotate(-8 145 300) scale(1)">
       
       <path d="M 164,282
                C 136,272 104,270 84,277
                L 88,314
-               C 110,312 136,316 160,324 Z" fill="#ffffff" stroke="#000000" stroke-width="12.5" stroke-linejoin="round" stroke-linecap="round" />
-
-      
-      <path d="M 89,302 C 110,302 134,308 156,318 L 154,323 C 132,315 108,310 89,312 Z" fill="#9e99b5" />
-
-      
+               C 110,312 136,316 160,324 Z" fill="#ffffff" stroke="#000000" stroke-width="12.5" stroke-linejoin="round" stroke-linecap="round" />    
+      <path d="M 89,302 C 110,302 134,308 156,318 L 154,323 C 132,315 108,310 89,312 Z" fill="#9e99b5" />   
       <g>
-        
         <path d="M 62,275
                  C 58,255 62,235 72,229
                  C 80,224 89,229 89,240
                  C 89,250 86,262 86,274 Z" fill="#ffffff" stroke="#000000" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
-
-        
         <path d="M 86,274
                  C 92,273 96,277 95,283
                  C 98,285 98,291 94,294
@@ -698,27 +686,18 @@
                  L 60,315
                  C 51,315 47,307 49,297
                  C 51,286 55,277 62,275 Z" fill="#ffffff" stroke="#000000" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
-
-        
         <path d="M 65,285 L 91,284" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" />
         <path d="M 64,295 L 91,294" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" />
         <path d="M 64,305 L 88,304" fill="none" stroke="#000000" stroke-width="6.5" stroke-linecap="round" />
       </g>
     </g>
-
-    
-    
     <g>
       <path d="M 239,432 L 243,451 C 214,447 166,464 139,486 C 134,490 138,495 148,495 L 285,491 L 283,435 Z" fill="#9a4408" stroke="#000000" stroke-width="13" stroke-linejoin="round" />
       <path d="M 234,457 C 204,456 164,471 146,487 L 195,485 C 216,476 232,467 234,457 Z" fill="#f97316" />
     </g>
-
-    
     <g>
       <path d="M 353,434 L 353,491 L 484,490 C 489,490 489,484 483,478 C 462,458 424,448 395,451 L 392,424 Z" fill="#a34809" stroke="#000000" stroke-width="13" stroke-linejoin="round" />
     </g>
-
-    
     <g>
       <path d="M 157,114
                C 118,118 82,138 69,164
@@ -733,8 +712,6 @@
                C 452,196 396,154 302,152
                C 262,151 232,157 215,165
                C 198,142 178,122 157,114 Z" fill="#ffffff" stroke="#000000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" />
-
-      
       <path d="M 155,288
                C 162,354 188,404 242,422
                C 296,439 370,432 414,398
@@ -743,17 +720,11 @@
                C 464,288 446,322 424,344
                C 380,382 308,390 246,374
                C 198,362 172,332 155,288 Z" fill="#9e99b5" />
-
-      
       <path d="M 218,164 C 198,174 186,188 182,197" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" />
       <path d="M 149,269 L 148,302" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" />
       <path d="M 426,271 C 446,275 470,262 488,242" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-
-    
     <ellipse cx="140" cy="158" rx="12" ry="15" transform="rotate(-18 140 158)" fill="#000000" />
-
-    
     <g>
       <path d="M 110,192
                C 86,195 45,222 34,242
@@ -761,8 +732,6 @@
                C 96,254 134,234 144,218
                C 150,208 134,190 110,192 Z" fill="#f7b519" stroke="#000000" stroke-width="12.5" stroke-linejoin="round" />
     </g>
-
-    
     <g transform="rotate(-21.5 112 122)">
       <path d="M 52,79 L 164,79 C 167,79 169,81 169,84 L 169,129 L 52,129 Z" fill="#07080a" stroke="#000000" stroke-width="6" stroke-linejoin="round" />
       <path d="M 12,129 L 169,129" stroke="#000000" stroke-width="12" stroke-linecap="round" />
@@ -770,12 +739,13 @@
     </g>
   </g></g>
 </svg>
-                </div><br>
-                <h1>SCOTTISH</h1><h1><span>LEGENDS</span></h1>
+</div>
+<br>
+            <h1>SCOTTISH</h1><h1><span>LEGENDS</span></h1></a>
             </div>
 
-            <div class="login-divider"><span>ADMIN ACCESS</span></div>
-
+            <div id="showLogin" class="">
+            <div class="login-divider"><span>USER LOGIN</span></div>
             <form id="login-form">
                 <div class="form-group">
                     <label for="login-email">Email address</label>
@@ -794,7 +764,34 @@
                 <div id="loginStatus" class="status-msg" aria-live="polite"></div>
             </form>
             <p id="error-msg" class="login-error" role="alert"></p>
-            <div class="login-footnote"><span class="login-status-dot"></span> Secure administrator sign-in</div>
+            <div style="text-align:center; margin:14px 0 4px;">
+                <a href="#password-recovery" id="forgot-password-link"
+                    style="color:var(--accent-primary); font-size:13px; text-decoration:underline;">
+                    Forgot your password?
+                </a>
+            </div>
+            </div>
+
+            
+
+           <!-- --------------------------------------- -->
+            <div id="password-recovery" class="hidden">
+            <div class="login-divider"><span>RESET PASSWORD</span></div>
+            <p style="font-size:13px; color:#ccc; line-height:1.6;">
+                        Enter the email address associated with your account and we'll send you a password reset link.
+                    </p>
+            <form id="recovery-form">
+                <div class="form-group">
+                    <label for="recovery-email">Email address</label>
+                    <input type="email" id="recovery-email" placeholder="Email address" required autocomplete="email">
+                </div>
+                <button class="login-submit" type="submit" id="recovery-submit">Send Reset Link</button>
+                <button class="login-submit" type="button" id="recovery-cancel">Back to Login</button>
+                <p id="recovery-message" class="hidden" aria-live="polite" style="font-size:13px; margin-top:12px;"></p>
+            </form>
+            </div>
+           <!-- --------------------------------------- -->
+            <div class="login-footnote"><span class="login-status-dot"></span>Powered By Secure Sign-In</div>
         </div>
     </div>
     
@@ -803,18 +800,15 @@
     <script>
         const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
         const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-       
-				
-				
-				const supabase2 = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        
+
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
         
         // Check if user is already logged in, redirect to dashboard if so
         async function checkSession() {
-            const { data: { session } } = await supabase2.auth.getSession();
+            const { data: { session } } = await supabaseClient.auth.getSession();
             if (session) {
-                window.location.href = 'admin.html';
+                window.location.href = 'index.html';
             }
         }
         checkSession();
@@ -825,12 +819,75 @@
             const email = document.getElementById('login-email').value;
             const password = document.getElementById('login-password').value;
 
-            const { data, error } = await supabase2.auth.signInWithPassword({ email, password });
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
             
             if (error) {
                 document.getElementById('error-msg').innerText = error.message;
             } else {
-                window.location.href = 'admin.html';
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Password recovery: switch from the signup panel to the recovery panel.
+        document.getElementById('forgot-password-link').addEventListener('click', (e) => {
+            e.preventDefault();
+
+            console.log('Form Active');
+
+            const signupPanel = document.getElementById('showLogin');
+            const recoveryPanel = document.getElementById('password-recovery');
+
+            // Carry across the email address if the visitor has already entered it.
+            const signupEmail = document.getElementById('login-email').value.trim();
+            if (signupEmail) {
+                document.getElementById('recovery-email').value = signupEmail;
+            }
+
+            signupPanel.classList.add('hidden');
+            recoveryPanel.classList.remove('hidden');
+        });
+
+        document.getElementById('recovery-cancel').addEventListener('click', () => {
+            document.getElementById('password-recovery').classList.add('hidden');
+            document.getElementById('showLogin').classList.remove('hidden');
+            document.getElementById('recovery-message').classList.add('hidden');
+        });
+
+        document.getElementById('recovery-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('recovery-email').value.trim();
+            const message = document.getElementById('recovery-message');
+            const button = document.getElementById('recovery-submit');
+
+            message.classList.add('hidden');
+            button.disabled = true;
+            button.textContent = 'Sending...';
+
+            // This page receives the recovery link and lets the user choose a new password.
+            const redirectTo = new URL('update-password.html', window.location.href).href;
+
+            try {
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo
+                });
+
+                message.classList.remove('hidden');
+                if (error) {
+                    message.style.color = '#FF4F53';
+                    message.textContent = error.message;
+                } else {
+                    // Neutral wording avoids revealing whether an email has an account.
+                    message.style.color = '#eae064';
+                    message.textContent = 'If an account exists for that email address, a password reset email has been sent.';
+                }
+            } catch (error) {
+                message.classList.remove('hidden');
+                message.style.color = '#FF4F53';
+                message.textContent = error.message || 'Unable to send the reset email. Please try again.';
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Send reset link';
             }
         });
 
