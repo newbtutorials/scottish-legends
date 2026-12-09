@@ -297,7 +297,7 @@
                             </div>
                             <div class="inputContainer">
                             <label for="driver-steamid">Steam ID <span style="color:#fc6ccc; font-size: 11px;"> - Unique Identifier - Cannot Be Changed</span></label>
-                            <input type="text" id="driver-steamid" placeholder="Steam ID eg S12345678909876543" readonly>
+                            <input type="text" id="driver-steamid" placeholder="Steam ID eg S12345678909876543" required>
                             </div>
                             <div class="inputContainer">
                             <label for="driver-racenumber">Race Number <span style="color:#eae064; font-size: 11px;">Number from 0 - 999</span></label>
@@ -332,8 +332,8 @@
 
 <script>
     const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
-        const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-
+    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+    
         if (typeof window.supabaseInstance === 'undefined') {
             window.supabaseInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         }
