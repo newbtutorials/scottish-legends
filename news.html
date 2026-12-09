@@ -23,7 +23,7 @@
             </div>
             </div>
               <div style="width:49%; display:inline-block; text-align:right;">
-              	<a href="register.html" class="nav-btn-small" id="register-btn">Sign Up</button> 
+              	<a href="register.html" class="nav-btn-small" id="register-btn">Sign Up</a> 
                 <a href="login.html" class="nav-btn-small" id="login-btn">Login</a> 
                 <a href="admin.html" class="nav-btn-small hidden" id="admin-btn">Admin</a> 
                 <a href="dashboard.html" class="nav-btn-small hidden" id="dash-btn">Dashboard</a> 
@@ -299,8 +299,8 @@
 
 <script>
     const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
-        const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-
+    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+    
     if (typeof window.supabaseInstance === 'undefined') {
         window.supabaseInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
