@@ -1415,11 +1415,10 @@
             <span class="breadcrumb-item" onclick="resetToLeagues()">Home</span>
         </div>
         
-         <div id="showNews" class="hidden">
+        <!--  <div id="showNews" class="hidden">
             <div class="panel">
                 <div class="panel-content">
                     <h1>Announcement</h1>
-
                     <ul class="rules-list">
                         <li>
                         <div style="padding:0px; margin:0px 0px 7px 0px;"><span style="color:var(--accent-gold); font-size:16px; font-weight:600; font-style:italic;">Fun Friday Championship S4 Round 5 Barcelona Postponed!</span></div>
@@ -1429,11 +1428,9 @@
                         <p class="panel-content-date" style="font-size:12px;">Posted on December 7th, 2026</p>
                     </li>
                     </ul>
-                    
-
                 </div>
             </div>
-        </div>
+        </div> -->
 
           <div id="loading" class="loading">Loading Championship Leaderboards...</div>
 
@@ -1618,8 +1615,8 @@
 
 <script>
 	  const SUPABASE_URL = '__SUPABASE_URL_PLACEHOLDER__';
-        const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
-
+    const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY_PLACEHOLDER__';
+    
     if (typeof window.supabaseInstance === 'undefined') {
         window.supabaseInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
@@ -1760,7 +1757,7 @@
                 	}
                 
                 document.getElementById('showRules').classList.remove('hidden');
-                document.getElementById('showNews').classList.remove('hidden');
+                //document.getElementById('showNews').classList.remove('hidden');
         
             }
         } catch (err) {
@@ -1879,7 +1876,7 @@
         document.getElementById('incidentsView').classList.remove('hidden');
         
         document.getElementById('showRules').classList.remove('hidden');
-        document.getElementById('showNews').classList.remove('hidden');
+        //document.getElementById('showNews').classList.remove('hidden');
         renderLeagues();
     }
 
@@ -2122,7 +2119,7 @@ document.querySelectorAll('.racesignup').forEach(button => {
         document.getElementById('schedulesFrontView').classList.add('hidden');
   
         document.getElementById('showRules').classList.add('hidden');
-        document.getElementById('showNews').classList.add('hidden');
+        //document.getElementById('showNews').classList.add('hidden');
         
         document.getElementById('quicklinksGrid').classList.add('hidden');
         document.getElementById('hotlapsView').classList.add('hidden');
